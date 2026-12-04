@@ -80,13 +80,22 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void printHtml(String bodyHtml) {
             runOnUiThread(() -> {
-                // غلّف القطعة في صفحة كاملة بتنسيق الجدول داخلها - بدون هذا تطلع الورقة فاضية
+                // V6 FIX: reportHTML ترجع صفحة كاملة - نستخرج ما داخل <body> فقط ونحذف أي <script> داخلها
+                // لأن صفحة داخل صفحة = ورقة بيضاء. ثم نغلّف الجدول مرة واحدة فقط.
+                String body = bodyHtml;
+                try {
+                    int b1 = bodyHtml.toLowerCase().indexOf("<body>");
+                    int b2 = bodyHtml.toLowerCase().lastIndexOf("</body>");
+                    if (b1 >= 0 && b2 > b1) body = bodyHtml.substring(b1 + 6, b2);
+                    // احذف أي سكربت داخل الجدول (كان فيه window.print داخلي يتعارض)
+                    body = body.replaceAll("(?is)<script.*?</script>", "");
+                } catch (Exception ignored) {}
                 String full = "<html dir=\"rtl\" lang=\"ar\"><head><meta charset=\"utf-8\">"
                     + "<style>body{font-family:sans-serif;direction:rtl;text-align:right;padding:12px;color:#111;background:#fff}"
                     + "h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:10px}"
                     + "th,td{border:1px solid #333;padding:8px;font-size:14px;text-align:center}"
                     + "th{background:#020a4a;color:#ffd700}.total{background:#fff7cc;font-weight:bold}</style></head>"
-                    + "<body>" + bodyHtml + "</body></html>";
+                    + "<body>" + body + "</body></html>";
                 printWebView = new WebView(MainActivity.this);
                 // مهم جداً: WebView غير المضاف للشاشة لا يحمّل الصفحة في بعض الجوالات ولا يستدعي onPageFinished
                 // لذلك نضيفه للشاشة بحجم 1×1 (غير مرئي للمستخدم لكنه يحمّل فعلاً)
