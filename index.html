@@ -63,6 +63,19 @@ aside{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50} 
 .dots{width:230px;height:230px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px auto} .dot{width:62px;height:62px;border-radius:50%;border:2px solid var(--gold);background:#0a1a7a;cursor:pointer} .dot.on{background:var(--gold)}
 .themeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .themeGrid button{padding:16px;border-radius:16px;border:2px solid var(--gold);cursor:pointer;font-weight:800}
 @media print{header,nav,.noPrint{display:none!important} main{max-width:none} .card{box-shadow:none} .tableWrap{overflow:visible} table{min-width:0}}
+
+/* V13 THEMES */
+body[data-theme="royal"]{--bg:#020a4a;--bg2:#0a1a7a;--card:#0e2370;--gold:#ffd700;--gold2:#c9a227;--text:#fff;--muted:#cbd5ff}
+body[data-theme="emerald"]{--bg:#022c22;--bg2:#065f46;--card:#0a7a5c;--gold:#a7f3d0;--gold2:#34d399;--text:#fff;--muted:#d1fae5}
+body[data-theme="ruby"]{--bg:#3f0a1a;--bg2:#7f1d2e;--card:#9f1239;--gold:#fecdd3;--gold2:#fb7185;--text:#fff;--muted:#ffe4e6}
+body[data-theme="ocean"]{--bg:#082f49;--bg2:#075985;--card:#0c4a6e;--gold:#7dd3fc;--gold2:#38bdf8;--text:#fff;--muted:#e0f2fe}
+body[data-theme="sunset"]{--bg:#431407;--bg2:#9a3412;--card:#c2410c;--gold:#fde68a;--gold2:#f59e0b;--text:#fff;--muted:#ffedd5}
+body[data-theme="forest"]{--bg:#14220f;--bg2:#365314;--card:#4d7c0f;--gold:#d9f99d;--gold2:#a3e635;--text:#fff;--muted:#ecfccb}
+body[data-theme="midnight"]{--bg:#000000;--bg2:#1e1e1e;--card:#2a2a2a;--gold:#e5e7eb;--gold2:#9ca3af;--text:#fff;--muted:#d1d5db}
+body[data-theme="gold"]{--bg:#2a1a00;--bg2:#713f12;--card:#854d0e;--gold:#fde047;--gold2:#eab308;--text:#fff;--muted:#fef9c3}
+body[data-theme="violet"]{--bg:#2e1065;--bg2:#5b21b6;--card:#6d28d9;--gold:#ddd6fe;--gold2:#a78bfa;--text:#fff;--muted:#ede9fe}
+body[data-theme="coffee"]{--bg:#292016;--bg2:#57534e;--card:#78716c;--gold:#fef3c7;--gold2:#d6d3d1;--text:#fff;--muted:#e7e5e4}
+
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
@@ -249,7 +262,7 @@ function save(){localStorage.setItem('hisabati_v1',JSON.stringify(DB));}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
 function accName(id){let a=DB.accounts.find(x=>x.id==id);return a?a.name+' ('+a.currency+')':'—'}
 function balance(accId,curr){let a=DB.accounts.find(x=>x.id==accId);let b=a?Number(a.open||0):0;DB.tx.filter(t=>t.accountId==accId&&(!curr||curr=='all'||t.currency==curr)).forEach(t=>{b+=t.type=='قبض'?Number(t.amount):-Number(t.amount)});return b}
-function showPage(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));let m={home:'n-home',add:'n-add',transfer:'n-transfer',report:'n-report',accounts:'n-accounts'};if(m[p])document.getElementById(m[p]).classList.add('active');render();attachLongPress();window.scrollTo(0,0)}
+function showPage(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));let m={home:'n-home',add:'n-add',transfer:'n-transfer',report:'n-report',accounts:'n-accounts'};if(m[p])document.getElementById(m[p]).classList.add('active');render();let _s=document.getElementById('themeSelect'); if(_s) _s.value=DB.settings.theme; attachLongPress();window.scrollTo(0,0)}
 function attachLongPress(){ document.querySelectorAll('[data-tx]').forEach(el=>longPress(el, el.getAttribute('data-tx'))); }
 function go(p){closeDrawer();showPage(p)}
 function openDrawer(){document.getElementById('drawer').classList.add('open')} function closeDrawer(){document.getElementById('drawer').classList.remove('open')}
@@ -273,7 +286,7 @@ function render(){
  <button class="btn" onclick="showReport()">👁️ عرض الكشف</button><div id="preview"></div></div>`}
  if(page=='accounts'){el.innerHTML=`<div class="card"><h2>🏦 الحسابات</h2>${DB.accounts.map(a=>`<div class="chip"><div><b>${a.name} - ${a.currency}</b><br><span class="small">${a.type} • الرصيد: ${fmt(balance(a.id))} • افتتاحي ${fmt(a.open)}</span></div><div><button onclick="editAcc('${a.id}')">✏️</button> <button onclick="delAcc('${a.id}')">🗑️</button></div></div>`).join('')}
  <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
- if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>اختر الثيم الملكي</label><div class="themeGrid">${[['royal','ملكي أزرق 💙'],['gold','ذهبي 🟡'],['emerald','زمردي 💚'],['purple','بنفسجي 💜'],['rose','وردي 🌹'],['teal','فيروزي 🩵'],['black','أسود 🖤']].map(t=>`<button onclick="setTheme('${t[0]}')" style="background:${t[0]=='royal'?'#020a4a':t[0]=='gold'?'#ffd700':t[0]=='emerald'?'#0a4a33':t[0]=='purple'?'#2a0a55':t[0]=='rose'?'#5a0a2e':t[0]=='teal'?'#074a4a':'#111'};color:#fff">${t[1]}</button>`).join('')}</div>
+ if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>🎨 اختر ثيم</label><select id="themeSelect" onchange="setTheme(this.value)"><option value="royal">ملكي ازرق ذهبي</option><option value="emerald">زمردي</option><option value="ruby">ياقوتي احمر</option><option value="ocean">محيط ازرق</option><option value="sunset">غروب برتقالي</option><option value="forest">غابة اخضر</option><option value="midnight">ليلي اسود</option><option value="gold">ذهبي فاخر</option><option value="violet">بنفسجي</option><option value="coffee">قهوة بني</option></select>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
  <button class="btn btn2" onclick="testBridge()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
@@ -283,7 +296,7 @@ function filteredTx(){let now=new Date(),list=[...DB.tx];if(filter.account!='all
  if(filter.period=='day'){let d=now.toISOString().slice(0,10);list=list.filter(t=>t.date==d)} if(filter.period=='month'){list=list.filter(t=>t.date.slice(0,7)==now.toISOString().slice(0,7))} if(filter.period=='year'){list=list.filter(t=>t.date.slice(0,4)==String(now.getFullYear()))} if(filter.period=='custom'&&filter.from&&filter.to){list=list.filter(t=>t.date>=filter.from&&t.date<=filter.to)} return list.sort((a,b)=>a.date.localeCompare(b.date))}
 function showReport(){let list=filteredTx(),totD=0,totC=0,bal=0,rows=list.map(t=>{let d=t.type=='صرف'?+t.amount:0,c=t.type=='قبض'?+t.amount:0;totD+=d;totC+=c;bal+=c-d;return `<tr><td>${t.date}</td><td>${t.note||''}<br><small>${accName(t.accountId)}</small></td><td>${d?fmt(d):''}</td><td>${c?fmt(c):''}</td><td>${fmt(bal)}</td></tr>`}).join('');
  let net=totC-totD;let netCell=net>=0?`<td></td><td>${fmt(net)}</td><td></td>`: `<td></td><td></td><td>${fmt(Math.abs(net))}</td>`;
- document.getElementById('modalBox').innerHTML=`<div class="noPrint" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="printReport()">🖨️ طباعة</button><button class="btn btn2" style="flex:1" onclick="savePDF()">📄 حفظ PDF</button><button class="btn btn2" style="flex:1" onclick="closeModal()">✕</button></div><div id="printArea"><h2 style="text-align:center">كشف حساب - حساباتي 👑</h2><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><div class="tableWrap"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات في هذا الفلتر - جرب: كل العملات / هذه السنة</td></tr>'}<tr class="total"><td colspan=2>الإجمالي</td><td>${fmt(totD)}</td><td>${fmt(totC)}</td><td>${fmt(bal)}</td></tr><tr class="total"><td colspan=2>صافي الرصيد</td>${net>=0?`<td></td><td>${fmt(net)} دائن</td><td></td>`:`<td>${fmt(Math.abs(net))} مدين</td><td></td><td></td>`}</tr></table></div></div>`;document.getElementById('modal').classList.add('open')}
+ document.getElementById('modalBox').innerHTML=`<div class="noPrint" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="printReport()">🖨️ طباعة</button><button class="btn btn2" style="flex:1" onclick="savePDF()">📄 حفظ PDF</button><button class="btn btn2" style="flex:1" onclick="closeModal()">✕</button></div><div id="printArea"><h2 style="text-align:center">كشف حساب - <img src="icon.png" alt="" style="width:38px;height:38px;border-radius:10px;vertical-align:middle;object-fit:cover" onerror="this.style.display='none'"> حساباتي</h2><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><div class="tableWrap"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات في هذا الفلتر - جرب: كل العملات / هذه السنة</td></tr>'}<tr class="total"><td colspan=2>الإجمالي</td><td>${fmt(totD)}</td><td>${fmt(totC)}</td><td>${fmt(bal)}</td></tr><tr class="total"><td colspan=2>صافي الرصيد</td>${net>=0?`<td></td><td>${fmt(net)} دائن</td><td></td>`:`<td>${fmt(Math.abs(net))} مدين</td><td></td><td></td>`}</tr></table></div></div>`;document.getElementById('modal').classList.add('open')}
 function savePDF(){ printReport(); return; }
 function savePDFOLD(){window.print();alert('اختر من نافذة الطباعة: حفظ كـ PDF - وسيُحفظ في ملفات هاتفك')}
 function addTx(){let amt=+document.getElementById('amt').value;if(!amt)return alert('ادخل المبلغ');DB.tx.push({id:Date.now()+'' ,type:txType,amount:amt,currency:document.getElementById('cur').value,date:document.getElementById('dt').value,accountId:document.getElementById('acc').value,note:document.getElementById('note').value});save();alert('تم الحفظ ✅');showPage('home')}
@@ -292,20 +305,7 @@ function addAcc(){let n=document.getElementById('aName').value.trim();if(!n)retu
 function editAcc(id){let a=DB.accounts.find(x=>x.id==id);let n=prompt('اسم الحساب',a.name);if(n){a.name=n;save();render()}}
 function delAcc(id){if(confirm('حذف الحساب؟')){DB.accounts=DB.accounts.filter(x=>x.id!=id);save();render()}}
 function delTx(id){if(confirm('حذف الحركة؟')){DB.tx=DB.tx.filter(x=>x.id!=id);save();render()}}
-function setTheme(t){DB.settings.theme=t;
-// V3 FIX: قفل عند الخروج والعودة - لأن WebView لا يعيد تحميل الصفحة عند الرجوع
-function lockApp(){
-  if(DB.settings.lock && DB.settings.pattern && DB.settings.pattern.length){
-    lockMode='unlock'; patternTmp=[]; openLock('ارسم النمط لفتح التطبيق');
-  }
-}
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ /* خرج من التطبيق */ } else { lockApp(); } });
-window.addEventListener('pagehide', ()=>{});
-window.addEventListener('blur', ()=>{ /* عند مغادرة التطبيق */ });
-window.addEventListener('focus', ()=>{ lockApp(); });
-// عند بدء التشغيل: قفل فوري إذا مفعّل
-
-document.body.dataset.theme=t;save();render()}
+function setTheme(t){let map={purple:'violet',rose:'ruby',teal:'ocean',black:'midnight'}; t=map[t]||t; DB.settings.theme=t; document.body.dataset.theme=t; save(); let s=document.getElementById('themeSelect'); if(s) s.value=t; render();}
 function exportBackup(){ return exportBackupV2(); }
 function exportBackupOLD(){let blob=new Blob([JSON.stringify(DB)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hisabati-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();alert('تم حفظ النسخة في ملفات هاتفك - مجلد التنزيلات / حساباتي')}
 function importBackup(e){let f=e.target.files[0];let r=new FileReader();r.onload=()=>{try{DB=JSON.parse(r.result);save();alert('تمت الاستعادة ✅');render()}catch{alert('ملف غير صالح')}};r.readAsText(f)}
