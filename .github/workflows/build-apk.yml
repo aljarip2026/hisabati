@@ -16,21 +16,24 @@ jobs:
         run: ls -la && echo "--- root index? ---" && ls -l index.html && echo "--- www? ---" && ls -la www || echo "www folder MISSING - will create it"
       - name: Prepare web assets - create www from root index
         run: mkdir -p www && cp index.html www/index.html && ls -lh www/ && test -f www/index.html && echo "www/index.html OK"
-      - name: Copy app icon (assets/icon.png -> www + mipmap)
+      - name: Copy app icon to www (header icon)
         run: |
-          if [ -f assets/icon.png ]; then cp assets/icon.png www/icon.png; echo "icon copied to www"; pip3 install Pillow -q; python3 -c "from PIL import Image; import os; src='assets/icon.png'; im=Image.open(src).convert('RGBA'); sizes={'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}; [ (os.makedirs(f'android/app/src/main/res/{k}', exist_ok=True), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher.png'), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher_round.png')) for k,v in sizes.items() ]; print('launcher icons generated')" || echo "WARNING: icon resize failed - build continues with default icon"; else echo "WARNING: assets/icon.png not found - using default icon"; fi
+          if [ -f assets/icon.png ]; then cp assets/icon.png www/icon.png; echo "icon copied to www"; else echo "WARNING: assets/icon.png not found - header will hide icon"; fi
       - name: Install Capacitor
         run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6 @capacitor/filesystem@6 @capacitor/share@6
       - name: Init Capacitor (if no config)
         run: npx cap init "حساباتي" com.aljarb.hisabati --web-dir=www || echo "init skipped - config exists"
       - name: Add Android platform
-        run: if [ ! -d android/app ]; then npx cap add android; else echo "android already exists - skip"; fi
+        run: if [ ! -f android/gradlew ]; then npx cap add android; else echo "android already exists - skip"; fi; ls -l android/gradlew && echo "gradlew EXISTS"
       - name: Sync web to Android
         run: npx cap sync android
       - name: Copy native MainActivity (print + backup)
         run: |
           if [ ! -f native/MainActivity.java ]; then echo "ERROR: native/MainActivity.java is missing - create it first"; exit 1; fi; mkdir -p android/app/src/main/java/com/aljarb/hisabati; cp native/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java; grep -q "AndroidHisabati" android/app/src/main/java/com/aljarb/hisabati/MainActivity.java && echo "Bridge verified: AndroidHisabati found" || (echo "ERROR: Bridge not found in MainActivity"; exit 1)
           echo "MainActivity replaced"
+      - name: Generate launcher icons (after cap add)
+        run: |
+          if [ -f assets/icon.png ]; then pip3 install Pillow -q; python3 -c "from PIL import Image; import os; src='assets/icon.png'; im=Image.open(src).convert('RGBA'); sizes={'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}; [ (os.makedirs(f'android/app/src/main/res/{k}', exist_ok=True), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher.png'), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher_round.png')) for k,v in sizes.items() ]; print('launcher icons generated')" || echo "WARNING: icon resize failed - build continues with default icon"; else echo "WARNING: assets/icon.png not found - using default icon"; fi
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
