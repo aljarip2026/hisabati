@@ -99,31 +99,21 @@ function reportHTML(){
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
 async function printReport(){
-  // V5 - الحل النهائي: طباعة أصلية عبر إضافة Capacitor Print (تفتح نافذة طباعة الأندرويد الأصلية Save as PDF)
+  // V6 - الطباعة بدون إضافة وهمية: نشارك الكشف كملف HTML، ومن قائمة المشاركة اختر "طباعة"
+  // هذا يفتح نافذة طباعة الأندرويد الأصلية (Save as PDF / طابعة) لأنها ميزة نظام وليست إضافة
   let h = reportHTML();
-  // 1) إضافة الطباعة الأصلية - هي الوحيدة اللي تفتح نافذة النظام
   try{
-    let P = window.Capacitor && window.Capacitor.Plugins && (window.Capacitor.Plugins.Print || window.Capacitor.Plugins.CapacitorPrint);
-    if(P && P.print){ await P.print({ content: h }); return; }
-    if(P && P.printContent){ await P.printContent({ content: h }); return; }
-  }catch(e){ alert('خطأ إضافة الطباعة: ' + (e.message||e)); }
-  // 2) إذا الإضافة غير مثبتة: نبه المستخدم بوضوح بدل الفشل الصامت + بديل المشاركة (فيها خيار طباعة)
+    let file = new File([h], 'kashf-hisabati.html', {type:'text/html'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({title:'كشف حساب - حساباتي', text:'من القائمة اختر: طباعة Print لفتح نافذة الطباعة، أو حفظ كـ PDF', files:[file]});
+      return;
+    }
+  }catch(e){ /* المستخدم ألغى المشاركة - نكمل للبديل */ }
   try{
     let S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
-    if(S && S.share){
-      // نشارك ملف HTML - من قائمة المشاركة اختر "طباعة" Print وستفتح نافذة النظام
-      let b64 = btoa(unescape(encodeURIComponent(h)));
-      // Share يدعم url فقط، لذلك نستخدم navigator.share مع ملف
-      let file = new File([h], 'kashf-hisabati.html', {type:'text/html'});
-      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-        await navigator.share({title:'كشف حساب - حساباتي', text:'من قائمة المشاركة اختر: طباعة Print لفتح نافذة الطباعة', files:[file]});
-        return;
-      }
-    }
+    if(S && S.share){ await S.share({title:'كشف حساب', text:'كشف حساب من تطبيق حساباتي', dialogTitle:'اختر: طباعة أو حفظ'}); return; }
   }catch(e){}
-  // 3) تشخيص واضح: الإضافة غير مثبتة لأن package.json لم يُحدَّث
-  alert('⚠️ إضافة الطباعة غير مثبتة في هذا الـ APK\\n\\nالسبب: حدّثت index.html فقط ولم تحدّث package.json وملف البناء.\\n\\nالحل: حدّث الملفات الثلاثة (index + package.json + build-apk) من رسالتي وأعد البناء، وستفتح نافذة الطباعة الأصلية.');
-  // مع ذلك نحاول الطريقة الأخيرة
+  // بديل أخير: طباعة داخل الصفحة
   let layer = document.createElement('div'); layer.id='printLayer';
   layer.innerHTML = h + '<div style="text-align:center;margin:16px"><button onclick="closePrintLayer()" style="padding:14px 28px;font-size:18px;border-radius:12px;background:#020a4a;color:#ffd700;border:2px solid #ffd700">⬅️ عودة</button></div>';
   layer.style.cssText='position:fixed;inset:0;background:#fff;color:#111;z-index:9999;overflow:auto;padding:12px;';
@@ -132,7 +122,7 @@ async function printReport(){
 }
 async function checkPlugins(){
   let caps = window.Capacitor ? Object.keys(window.Capacitor.Plugins||{}) : [];
-  alert('الإضافات المثبتة في هذا الـ APK:\\n' + (caps.length?caps.join(', '):'لا توجد إضافات - هذا الـ APK قديم') + '\\n\\nلازم يكون فيها: Print + Filesystem + Share\\nإذا لم تكن موجودة: حدّث package.json وملف البناء وأعد البناء.');
+  alert('الإضافات المثبتة في هذا الـ APK:\\n' + (caps.length?caps.join(', '):'لا توجد إضافات - هذا الـ APK قديم') + '\\n\\nلازم يكون فيها: Filesystem + Share\\nإذا لم تكن موجودة: حدّث package.json وملف البناء وأعد البناء.');
 }
 function closePrintLayer(){ let l=document.getElementById('printLayer'); if(l) l.remove(); document.body.classList.remove('printing'); }
 function savePDF(){
@@ -262,7 +252,7 @@ function render(){
  <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
  if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>اختر الثيم الملكي</label><div class="themeGrid">${[['royal','ملكي أزرق 💙'],['gold','ذهبي 🟡'],['emerald','زمردي 💚'],['purple','بنفسجي 💜'],['rose','وردي 🌹'],['teal','فيروزي 🩵'],['black','أسود 🖤']].map(t=>`<button onclick="setTheme('${t[0]}')" style="background:${t[0]=='royal'?'#020a4a':t[0]=='gold'?'#ffd700':t[0]=='emerald'?'#0a4a33':t[0]=='purple'?'#2a0a55':t[0]=='rose'?'#5a0a2e':t[0]=='teal'?'#074a4a':'#111'};color:#fff">${t[1]}</button>`).join('')}</div>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
- <button class="btn btn2" onclick="checkPlugins()">🔍 فحص الإضافات المثبتة (هل Print + Filesystem موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
+ <button class="btn btn2" onclick="checkPlugins()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
 }
 function renderReportPreview(){}
