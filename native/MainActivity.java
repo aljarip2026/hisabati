@@ -28,12 +28,12 @@ public class MainActivity extends BridgeActivity {
         installBridge();
     }
     @Override
-    protected void onStart() {
+    public void onStart() {
         super.onStart();
         installBridge(); // الجسر يُثبَّت هنا لأن Bridge يكون جاهزاً تماماً
     }
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         installBridge();
     }
