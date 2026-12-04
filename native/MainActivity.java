@@ -39,9 +39,28 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class HisabatiBridge {
-        // 1) حفظ النسخة مباشرة في الذاكرة الداخلية: Documents/Hisabati/
+        // 1) حفظ النسخة بـ MediaStore (الطريقة الرسمية لأندرويد 10+ - تعمل بدون إذن خاص) + بديل File
+        @JavascriptInterface
+        public String ping() { return "OK"; }
         @JavascriptInterface
         public String saveBackup(String json, String fileName) {
+            // أولاً: MediaStore - تظهر فوراً في ملفاتي > المستندات > Hisabati
+            try {
+                android.content.ContentValues values = new android.content.ContentValues();
+                values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Documents/Hisabati");
+                android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Files.getContentUri("external"), values);
+                if (uri != null) {
+                    java.io.OutputStream out = getContentResolver().openOutputStream(uri);
+                    out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    out.close();
+                    String path = "المستندات / Hisabati / " + fileName;
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "تم الحفظ: " + path, Toast.LENGTH_LONG).show());
+                    return "OK:" + path;
+                }
+            } catch (Exception e) { /* نكمل للبديل */ }
+            // بديل: File مباشر
             try {
                 File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Hisabati");
                 if (!dir.exists()) dir.mkdirs();
@@ -69,6 +88,12 @@ public class MainActivity extends BridgeActivity {
                     + "th{background:#020a4a;color:#ffd700}.total{background:#fff7cc;font-weight:bold}</style></head>"
                     + "<body>" + bodyHtml + "</body></html>";
                 printWebView = new WebView(MainActivity.this);
+                // مهم جداً: WebView غير المضاف للشاشة لا يحمّل الصفحة في بعض الجوالات ولا يستدعي onPageFinished
+                // لذلك نضيفه للشاشة بحجم 1×1 (غير مرئي للمستخدم لكنه يحمّل فعلاً)
+                try {
+                    android.view.ViewGroup decor = (android.view.ViewGroup) getWindow().getDecorView();
+                    decor.addView(printWebView, new android.view.ViewGroup.LayoutParams(1, 1));
+                } catch (Exception ignored) {}
                 printWebView.setWebViewClient(new WebViewClient() {
                     @Override
                     public void onPageFinished(WebView view, String url) {
@@ -80,7 +105,7 @@ public class MainActivity extends BridgeActivity {
                                     .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                                     .build();
                             pm.print("كشف حساب - حساباتي", view.createPrintDocumentAdapter("kashf"), attrs);
-                        }, 800);
+                        }, 1200);
                     }
                 });
                 printWebView.loadDataWithBaseURL(null, full, "text/HTML", "UTF-8", null);
