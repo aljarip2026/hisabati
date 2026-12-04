@@ -79,8 +79,8 @@ body[data-theme="coffee"]{--bg:#292016;--bg2:#57534e;--card:#78716c;--gold:#fef3
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
-<div style="flex:1;text-align:center"><h1>حساباتي 👑</h1><div class="sub">إدارة أموالك بفخامة</div></div>
-<div class="logo">👑</div><button class="themeBtn" onclick="showPage('settings')">✨ ذهبي ▼</button></header>
+<div style="flex:1;text-align:center"><h1><img src="icon.png" alt="" style="width:38px;height:38px;border-radius:10px;vertical-align:middle;object-fit:cover" onerror="this.style.display='none'"> حساباتي</h1><div class="sub">إدارة أموالك بفخامة</div></div>
+<div class="logo" style="overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><button class="themeBtn" onclick="showPage('settings')">✨ ذهبي ▼</button></header>
 
 <main id="app"></main>
 
@@ -93,12 +93,12 @@ body[data-theme="coffee"]{--bg:#292016;--bg2:#57534e;--card:#78716c;--gold:#fef3
 </nav>
 
 <aside id="drawer"><div class="drawer">
-<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px">👑</div><h2 style="text-align:center">حساباتي</h2><div>الجرب • 784693794</div><button class="btn" style="padding:10px">👑 نسخة ملكية</button></div>
+<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div>الجرب • 784693794</div><button class="btn" style="padding:10px">نسخة ملكية</button></div>
 <a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('add')">➕ إضافة حركة</a><a onclick="go('transfer')">🔄 تحويل بين الحسابات</a><a onclick="go('report')">📊 التقرير / كشف الحساب</a><a onclick="go('accounts')">🏦 الحسابات</a><a onclick="go('settings')">⚙️ الإعدادات والثيمات</a><a onclick="contact()">📞 تواصل معنا</a><a onclick="go('about')">ℹ️ حول التطبيق</a><a onclick="closeDrawer()">✕ إغلاق</a>
 </div></aside>
 
 <div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
-<div id="lockScreen"><div><h1 style="font-size:34px">حساباتي 👑</h1><p>ارسم النمط لفتح التطبيق</p><div class="dots" id="dots"></div><p id="lockMsg"></p><button class="btn2 btn" onclick="clearPattern()">مسح</button></div></div>
+<div id="lockScreen"><div><h1 style="font-size:34px"><img src="icon.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;object-fit:cover" onerror="this.style.display='none'"> حساباتي</h1><p>ارسم النمط لفتح التطبيق</p><div class="dots" id="dots"></div><p id="lockMsg"></p><button class="btn2 btn" onclick="clearPattern()">مسح</button></div></div>
 
 <script>
 let DB=JSON.parse(localStorage.getItem('hisabati_v1')||'null')||{accounts:[{id:'1',name:'الصندوق الرئيسي',type:'صندوق',currency:'YER',open:0},{id:'2',name:'علي',type:'عميل',currency:'YER',open:0}],tx:[],settings:{theme:'royal',lock:false,pattern:[]}};
