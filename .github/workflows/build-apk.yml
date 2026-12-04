@@ -29,7 +29,7 @@ jobs:
         run: npx cap sync android
       - name: Copy native MainActivity (print + backup)
         run: |
-          if [ ! -f native/MainActivity.java ]; then echo "ERROR: native/MainActivity.java is missing - create it first"; exit 1; fi; cp native/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java; grep -q "AndroidHisabati" android/app/src/main/java/com/aljarb/hisabati/MainActivity.java && echo "Bridge verified: AndroidHisabati found" || (echo "ERROR: Bridge not found in MainActivity"; exit 1)
+          if [ ! -f native/MainActivity.java ]; then echo "ERROR: native/MainActivity.java is missing - create it first"; exit 1; fi; mkdir -p android/app/src/main/java/com/aljarb/hisabati; cp native/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java; grep -q "AndroidHisabati" android/app/src/main/java/com/aljarb/hisabati/MainActivity.java && echo "Bridge verified: AndroidHisabati found" || (echo "ERROR: Bridge not found in MainActivity"; exit 1)
           echo "MainActivity replaced"
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
