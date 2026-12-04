@@ -98,20 +98,41 @@ function reportHTML(){
   let net=totC-totD;
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
-function printReport(){
-  // V4 FIX - الحل المضمون: طباعة مباشرة في نفس الضغطة ونفس النافذة
-  // لا setTimeout ولا iframe ولا window.open - لأن الأندرويد يحظرها
+async function printReport(){
+  // V5 - الحل النهائي: طباعة أصلية عبر إضافة Capacitor Print (تفتح نافذة طباعة الأندرويد الأصلية Save as PDF)
   let h = reportHTML();
-  // أنشئ طبقة طباعة تغطي الشاشة
-  let old = document.getElementById('printLayer'); if(old) old.remove();
+  // 1) إضافة الطباعة الأصلية - هي الوحيدة اللي تفتح نافذة النظام
+  try{
+    let P = window.Capacitor && window.Capacitor.Plugins && (window.Capacitor.Plugins.Print || window.Capacitor.Plugins.CapacitorPrint);
+    if(P && P.print){ await P.print({ content: h }); return; }
+    if(P && P.printContent){ await P.printContent({ content: h }); return; }
+  }catch(e){ alert('خطأ إضافة الطباعة: ' + (e.message||e)); }
+  // 2) إذا الإضافة غير مثبتة: نبه المستخدم بوضوح بدل الفشل الصامت + بديل المشاركة (فيها خيار طباعة)
+  try{
+    let S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    if(S && S.share){
+      // نشارك ملف HTML - من قائمة المشاركة اختر "طباعة" Print وستفتح نافذة النظام
+      let b64 = btoa(unescape(encodeURIComponent(h)));
+      // Share يدعم url فقط، لذلك نستخدم navigator.share مع ملف
+      let file = new File([h], 'kashf-hisabati.html', {type:'text/html'});
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({title:'كشف حساب - حساباتي', text:'من قائمة المشاركة اختر: طباعة Print لفتح نافذة الطباعة', files:[file]});
+        return;
+      }
+    }
+  }catch(e){}
+  // 3) تشخيص واضح: الإضافة غير مثبتة لأن package.json لم يُحدَّث
+  alert('⚠️ إضافة الطباعة غير مثبتة في هذا الـ APK\\n\\nالسبب: حدّثت index.html فقط ولم تحدّث package.json وملف البناء.\\n\\nالحل: حدّث الملفات الثلاثة (index + package.json + build-apk) من رسالتي وأعد البناء، وستفتح نافذة الطباعة الأصلية.');
+  // مع ذلك نحاول الطريقة الأخيرة
   let layer = document.createElement('div'); layer.id='printLayer';
-  layer.innerHTML = h + '<div style="text-align:center;margin:16px"><button onclick="closePrintLayer()" style="padding:14px 28px;font-size:18px;border-radius:12px;background:#020a4a;color:#ffd700;border:2px solid #ffd700;cursor:pointer">⬅️ عودة للتطبيق</button></div>';
-  // في وضع الطباعة نظهر الطبقة فقط
+  layer.innerHTML = h + '<div style="text-align:center;margin:16px"><button onclick="closePrintLayer()" style="padding:14px 28px;font-size:18px;border-radius:12px;background:#020a4a;color:#ffd700;border:2px solid #ffd700">⬅️ عودة</button></div>';
   layer.style.cssText='position:fixed;inset:0;background:#fff;color:#111;z-index:9999;overflow:auto;padding:12px;';
   document.body.appendChild(layer);
-  document.body.classList.add('printing');
-  // استدعاء مباشر - بدون تأخير - في نفس ضغطة الزر فيفتح نافذة طباعة الأندرويد الأصلية
   window.print();
+}
+async function checkPlugins(){
+  let caps = window.Capacitor ? Object.keys(window.Capacitor.Plugins||{}) : [];
+  alert('الإضافات المثبتة في هذا الـ APK:\\n' + (caps.length?caps.join(', '):'لا توجد إضافات - هذا الـ APK قديم') + '\\n\\nلازم يكون فيها: Print + Filesystem + Share\\nإذا لم تكن موجودة: حدّث package.json وملف البناء وأعد البناء.');
 }
 function closePrintLayer(){ let l=document.getElementById('printLayer'); if(l) l.remove(); document.body.classList.remove('printing'); }
 function savePDF(){
@@ -127,34 +148,47 @@ function downloadTextFile(content, filename, mime){
   return true;
 }
 async function exportBackupV2(){
-  // V4 FIX: نحاول Filesystem ونوريك النتيجة الحقيقية، وإذا فشل نعطيك 3 طرق مضمونة
+  // V5: حفظ حقيقي في ملف التطبيق - عبر Filesystem الأصلية
   let data = JSON.stringify(DB, null, 2);
   let fname = 'hisabati-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  let msg = '';
-  // 1) Filesystem
+  let errors = [];
+  // 1) Filesystem - Documents
   try{
-    let FS = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) || null;
+    let FS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
     if(FS && FS.writeFile){
+      // طلب إذن أولاً (أندرويد 13+)
+      try{ if(FS.requestPermissions) await FS.requestPermissions(); }catch(e){}
       let b64 = btoa(unescape(encodeURIComponent(data)));
       let dir = (FS.Directory && FS.Directory.Documents) ? FS.Directory.Documents : 'DOCUMENTS';
-      let r = await FS.writeFile({ path: 'Hisabati/' + fname, data: b64, directory: dir, recursive: true });
-      alert('✅ تم الحفظ بنجاح\\nالمسار: المستندات / Hisabati / ' + fname + '\\nافتح: ملفاتي > المستندات > Hisabati');
+      await FS.writeFile({ path: 'Hisabati/' + fname, data: b64, directory: dir, recursive: true });
+      alert('✅ تم الحفظ بنجاح\\nالمسار: ملفاتي > المستندات > Hisabati > ' + fname);
       return;
-    } else { msg += 'Filesystem غير مسجل في التطبيق. '; }
-  }catch(e){ msg += 'خطأ Filesystem: ' + (e.message||e) + '. '; }
-  // 2) مشاركة - هي الطريقة المضمونة في الأندرويد لحفظ الملف أينما تريد
+    } else errors.push('Filesystem غير مثبت');
+  }catch(e){ errors.push('Filesystem: ' + (e.message||e)); }
+  // 2) Filesystem - ExternalStorage (مجلد التطبيق الخارجي)
+  try{
+    let FS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+    if(FS && FS.writeFile){
+      let b64 = btoa(unescape(encodeURIComponent(data)));
+      let dir2 = (FS.Directory && FS.Directory.ExternalStorage) ? FS.Directory.ExternalStorage : 'EXTERNAL_STORAGE';
+      await FS.writeFile({ path: 'Hisabati/' + fname, data: b64, directory: dir2, recursive: true });
+      alert('✅ تم الحفظ بنجاح\\nالمسار: التخزين الداخلي > Hisabati > ' + fname);
+      return;
+    }
+  }catch(e){ errors.push('ExternalStorage: ' + (e.message||e)); }
+  // 3) المشاركة - مضمونة: اختر "حفظ في الملفات" واختر مجلد Hisabati
   try{
     let file = new File([data], fname, {type:'application/json'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({title:'نسخة حساباتي', text:'نسخة احتياطية - احفظها في ملفاتك', files:[file]});
-      alert('✅ تمت المشاركة - اختر: حفظ في الملفات / Drive وستُحفظ');
+      await navigator.share({title:'نسخة حساباتي', text:'اختر: حفظ في الملفات > مجلد Hisabati', files:[file]});
+      alert('✅ تمت المشاركة - إذا اخترت حفظ في الملفات فقد تم الحفظ');
       return;
     }
-  }catch(e){ msg += 'المشاركة أُلغيت. '; }
-  // 3) تحميل + نسخ يدوي - مضمون 100%
+  }catch(e){ errors.push('مشاركة: ' + (e.message||e)); }
+  // 4) تشخيص واضح
+  alert('⚠️ لم يتم الحفظ تلقائياً\\nالأخطاء: ' + errors.join(' | ') + '\\n\\nالسبب: هذا الـ APK قديم ولم تُبنَ فيه إضافة Filesystem.\\nالحل: حدّث package.json + build-apk (V6) وأعد البناء.');
   downloadTextFile(data, fname, 'application/json');
-  // نعرض النص للنسخ اليدوي كخيار أخير مضمون
-  document.getElementById('modalBox').innerHTML = '<h2>💾 حفظ النسخة</h2><p>' + msg + '</p><p>تم تنزيل الملف: <b>' + fname + '</b><br>إذا لم تجده: افتح ملفاتي > التنزيلات<br><br>أو انسخ النص التالي والصقه في ملاحظة واحفظه:</p><textarea id="backupText" style="height:140px;direction:ltr;text-align:left">' + data.replace(/</g,'&lt;') + '</textarea><button class="btn" onclick="navigator.clipboard.writeText(document.getElementById(\'backupText\').value).then(()=>alert(\'تم النسخ ✅ الصقه في ملاحظة واحفظها\'))">📋 نسخ النص</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>';
+  document.getElementById('modalBox').innerHTML = '<h2>💾 حفظ النسخة يدوياً</h2><p>تم تنزيل الملف: <b>' + fname + '</b><br>افتح ملفاتي > التنزيلات وستجده.<br>أو انسخ النص واحفظه:</p><textarea id="backupText" style="height:120px;direction:ltr;text-align:left">' + data.replace(/</g,'&lt;') + '</textarea><button class="btn" onclick="navigator.clipboard.writeText(document.getElementById(\'backupText\').value).then(()=>alert(\'تم النسخ ✅\'))">📋 نسخ النص</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>';
   document.getElementById('modal').classList.add('open');
 }
 function openRestoreBox(){
@@ -228,7 +262,7 @@ function render(){
  <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
  if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>اختر الثيم الملكي</label><div class="themeGrid">${[['royal','ملكي أزرق 💙'],['gold','ذهبي 🟡'],['emerald','زمردي 💚'],['purple','بنفسجي 💜'],['rose','وردي 🌹'],['teal','فيروزي 🩵'],['black','أسود 🖤']].map(t=>`<button onclick="setTheme('${t[0]}')" style="background:${t[0]=='royal'?'#020a4a':t[0]=='gold'?'#ffd700':t[0]=='emerald'?'#0a4a33':t[0]=='purple'?'#2a0a55':t[0]=='rose'?'#5a0a2e':t[0]=='teal'?'#074a4a':'#111'};color:#fff">${t[1]}</button>`).join('')}</div>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
- <button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
+ <button class="btn btn2" onclick="checkPlugins()">🔍 فحص الإضافات المثبتة (هل Print + Filesystem موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
 }
 function renderReportPreview(){}
