@@ -233,16 +233,46 @@ function openTxMenu(id){
   if(choice=='1') editTx(id);
   else if(choice=='2') delTxV2(id);
 }
-function editTx(id){
+
+// V15: نافذة تعديل العملية - النوع + المبلغ + الحساب + البيان + التاريخ + العملة
+let _editId=null, _editType='قبض';
+function openEditForm(id){
   let t=DB.tx.find(x=>x.id==id); if(!t) return;
-  let amt=prompt('المبلغ الجديد', t.amount); if(amt===null) return;
-  let note=prompt('البيان الجديد', t.note||''); if(note===null) return;
-  let dt=prompt('التاريخ الجديد YYYY-MM-DD', t.date); if(dt===null) return;
-  let newAmt=+amt||t.amount;
-  if(t.transferId){ DB.tx.filter(x=>x.transferId==t.transferId).forEach(x=>{x.amount=newAmt; x.note=note; x.date=dt||x.date;}); }
-  else { t.amount=newAmt; t.note=note; t.date=dt||t.date; }
-  save(); alert('تم التعديل ✅'); render();
+  _editId=id; _editType=t.type||'قبض';
+  let isTr = !!t.transferId;
+  let legs = isTr ? DB.tx.filter(x=>x.transferId==t.transferId) : [];
+  let outLeg = legs.find(x=>x.type=='صرف') || t;
+  let inLeg = legs.find(x=>x.type=='قبض') || t;
+  let accOpts = DB.accounts.map(a=>`<option value="${a.id}">${a.name} (${a.currency})</option>`).join('');
+  let typeSeg = isTr
+    ? `<p class="small">🔄 هذه عملية تحويل - سيتم تعديل الطرفين معاً. النوع ثابت (صرف + قبض).</p>`
+    : `<label>نوع العملية</label><div class="seg"><button id="eTypeIn" class="${_editType=='قبض'?'active':''}" onclick="_editType='قبض';document.getElementById('eTypeIn').classList.add('active');document.getElementById('eTypeOut').classList.remove('active')">⬆️ قبض</button><button id="eTypeOut" class="${_editType=='صرف'?'active':''}" onclick="_editType='صرف';document.getElementById('eTypeOut').classList.add('active');document.getElementById('eTypeIn').classList.remove('active')">⬇️ صرف</button></div>`;
+  let accField = isTr
+    ? `<label>من حساب (صرف)</label><select id="eAccFrom">${accOpts}</select><label>إلى حساب (قبض)</label><select id="eAccTo">${accOpts}</select>`
+    : `<label>الحساب</label><select id="eAcc">${accOpts}</select>`;
+  document.getElementById('modalBox').innerHTML = `<h2>✏️ تعديل العملية</h2>${typeSeg}<label>المبلغ</label><input id="eAmt" type="number" value="${t.amount}"><label>العملة</label><select id="eCur"><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select><label>التاريخ</label><input id="eDate" type="date" value="${t.date||''}">${accField}<label>البيان</label><textarea id="eNote">${(t.note||'').replace(/</g,'&lt;')}</textarea><div style="display:flex;gap:8px"><button class="btn" onclick="saveEditTx()">💾 حفظ التعديل</button><button class="btn btn2" onclick="closeModal()">✕ إلغاء</button></div>`;
+  document.getElementById('eCur').value = t.currency || 'YER';
+  if(isTr){ document.getElementById('eAccFrom').value = outLeg.accountId; document.getElementById('eAccTo').value = inLeg.accountId; }
+  else { document.getElementById('eAcc').value = t.accountId; }
+  document.getElementById('modal').classList.add('open');
 }
+function saveEditTx(){
+  let t=DB.tx.find(x=>x.id==_editId); if(!t) return;
+  let amt=+document.getElementById('eAmt').value; if(!amt) return alert('ادخل المبلغ');
+  let cur=document.getElementById('eCur').value, dt=document.getElementById('eDate').value, note=document.getElementById('eNote').value;
+  if(t.transferId){
+    let legs=DB.tx.filter(x=>x.transferId==t.transferId);
+    legs.forEach(x=>{ x.amount=amt; x.currency=cur; x.date=dt||x.date; x.note=note; });
+    let out=legs.find(x=>x.type=='صرف'), inn=legs.find(x=>x.type=='قبض');
+    if(out) out.accountId=document.getElementById('eAccFrom').value;
+    if(inn) inn.accountId=document.getElementById('eAccTo').value;
+  } else {
+    t.type=_editType; t.amount=amt; t.currency=cur; t.date=dt||t.date; t.note=note; t.accountId=document.getElementById('eAcc').value;
+  }
+  save(); closeModal(); alert('تم التعديل ✅'); render();
+}
+
+function editTx(id){ openEditForm(id); }
 function delTxV2(id){
   let t=DB.tx.find(x=>x.id==id); if(!t) return;
   if(!confirm('حذف هذه العملية؟'+(t.transferId?'\\nسيتم حذف طرفي التحويل معا.':''))) return;
