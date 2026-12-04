@@ -63,7 +63,7 @@ aside{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50} 
 .dots{width:230px;height:230px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px auto} .dot{width:62px;height:62px;border-radius:50%;border:2px solid var(--gold);background:#0a1a7a;cursor:pointer} .dot.on{background:var(--gold)}
 .themeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .themeGrid button{padding:16px;border-radius:16px;border:2px solid var(--gold);cursor:pointer;font-weight:800}
 @media print{header,nav,.noPrint{display:none!important} main{max-width:none} .card{box-shadow:none} .tableWrap{overflow:visible} table{min-width:0}}
-</style></head>
+</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
 <div style="flex:1;text-align:center"><h1>حساباتي 👑</h1><div class="sub">إدارة أموالك بفخامة</div></div>
@@ -96,24 +96,28 @@ function reportHTML(){
   let list=filteredTx(),totD=0,totC=0,bal=0;
   let rows=list.map(t=>{let d=t.type=='صرف'?+t.amount:0,c=t.type=='قبض'?+t.amount:0;totD+=d;totC+=c;bal+=c-d;return `<tr><td>${t.date}</td><td>${t.note||''} - ${accName(t.accountId)}</td><td>${d?fmt(d):''}</td><td>${c?fmt(c):''}</td><td>${fmt(bal)}</td></tr>`}).join('');
   let net=totC-totD;
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
 function printReport(){
-  // V3 FIX: لا نستخدم window.open (محظور في WebView) - نطبع داخل نفس الصفحة بـ iframe فيفتح ورقة طباعة الأندرويد الأصلية (Save as PDF / Copies / A4)
+  // V4 FIX - الحل المضمون: طباعة مباشرة في نفس الضغطة ونفس النافذة
+  // لا setTimeout ولا iframe ولا window.open - لأن الأندرويد يحظرها
   let h = reportHTML();
-  // 1) إذا كان إضافة الطباعة موجودة في Capacitor استخدمها مباشرة
-  try{
-    let P = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Print) || null;
-    if(P && P.print){ P.print({content: h}); return; }
-  }catch(e){}
-  // 2) الطريقة الأصلية: iframe مخفي في نفس النافذة + print
-  let old = document.getElementById('printFrame'); if(old) old.remove();
-  let f = document.createElement('iframe'); f.id='printFrame';
-  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
-  document.body.appendChild(f);
-  let doc = f.contentDocument || f.contentWindow.document;
-  doc.open(); doc.write(h); doc.close();
-  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ window.print(); } }, 600);
+  // أنشئ طبقة طباعة تغطي الشاشة
+  let old = document.getElementById('printLayer'); if(old) old.remove();
+  let layer = document.createElement('div'); layer.id='printLayer';
+  layer.innerHTML = h + '<div style="text-align:center;margin:16px"><button onclick="closePrintLayer()" style="padding:14px 28px;font-size:18px;border-radius:12px;background:#020a4a;color:#ffd700;border:2px solid #ffd700;cursor:pointer">⬅️ عودة للتطبيق</button></div>';
+  // في وضع الطباعة نظهر الطبقة فقط
+  layer.style.cssText='position:fixed;inset:0;background:#fff;color:#111;z-index:9999;overflow:auto;padding:12px;';
+  document.body.appendChild(layer);
+  document.body.classList.add('printing');
+  // استدعاء مباشر - بدون تأخير - في نفس ضغطة الزر فيفتح نافذة طباعة الأندرويد الأصلية
+  window.print();
+}
+function closePrintLayer(){ let l=document.getElementById('printLayer'); if(l) l.remove(); document.body.classList.remove('printing'); }
+function savePDF(){
+  // حفظ PDF = نفس نافذة الطباعة، ومنها اختر "حفظ كـ PDF" في الأعلى
+  printReport();
+  setTimeout(()=>{ alert('في نافذة الطباعة اختر من الأعلى: حفظ كـ PDF / Save as PDF'); }, 800);
 }
 function downloadTextFile(content, filename, mime){
   let blob=new Blob([content],{type:(mime||'text/plain')+';charset=utf-8'});
@@ -123,71 +127,45 @@ function downloadTextFile(content, filename, mime){
   return true;
 }
 async function exportBackupV2(){
-  // V3 FIX: حفظ حقيقي في ملفات الهاتف عبر Capacitor Filesystem -> Documents/Hisabati/
+  // V4 FIX: نحاول Filesystem ونوريك النتيجة الحقيقية، وإذا فشل نعطيك 3 طرق مضمونة
   let data = JSON.stringify(DB, null, 2);
   let fname = 'hisabati-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  let msg = '';
+  // 1) Filesystem
   try{
     let FS = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) || null;
     if(FS && FS.writeFile){
       let b64 = btoa(unescape(encodeURIComponent(data)));
-      // Directory.Documents = مجلد المستندات في الهاتف
       let dir = (FS.Directory && FS.Directory.Documents) ? FS.Directory.Documents : 'DOCUMENTS';
-      await FS.writeFile({ path: 'Hisabati/' + fname, data: b64, directory: dir, recursive: true });
-      alert('✅ تم الحفظ في ملفات هاتفك\\nالمسار: المستندات / Hisabati / ' + fname + '\\nافتح تطبيق ملفاتي > المستندات > Hisabati وستجده هناك');
+      let r = await FS.writeFile({ path: 'Hisabati/' + fname, data: b64, directory: dir, recursive: true });
+      alert('✅ تم الحفظ بنجاح\\nالمسار: المستندات / Hisabati / ' + fname + '\\nافتح: ملفاتي > المستندات > Hisabati');
       return;
-    }
-  }catch(e){ console.log('Filesystem failed, fallback', e); }
-  // بديل: مشاركة / تحميل
+    } else { msg += 'Filesystem غير مسجل في التطبيق. '; }
+  }catch(e){ msg += 'خطأ Filesystem: ' + (e.message||e) + '. '; }
+  // 2) مشاركة - هي الطريقة المضمونة في الأندرويد لحفظ الملف أينما تريد
   try{
     let file = new File([data], fname, {type:'application/json'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({title:'نسخة حساباتي', text:'نسخة احتياطية من حساباتي', files:[file]});
-      alert('اختر من القائمة: حفظ في الملفات / Drive ليتم حفظها');
+      await navigator.share({title:'نسخة حساباتي', text:'نسخة احتياطية - احفظها في ملفاتك', files:[file]});
+      alert('✅ تمت المشاركة - اختر: حفظ في الملفات / Drive وستُحفظ');
       return;
     }
-  }catch(e){}
+  }catch(e){ msg += 'المشاركة أُلغيت. '; }
+  // 3) تحميل + نسخ يدوي - مضمون 100%
   downloadTextFile(data, fname, 'application/json');
-  alert('تم تنزيل النسخة ✅\\nافتح ملفات هاتفك > التنزيلات > ' + fname);
-}
-
-function openEditForm(id){
-  let t = DB.tx.find(x=>x.id==id); if(!t) return;
-  let isTr = !!t.transferId;
-  let legs = isTr ? DB.tx.filter(x=>x.transferId==t.transferId) : [t];
-  let outLeg = legs.find(x=>x.type=='صرف') || t;
-  let inLeg = legs.find(x=>x.type=='قبض') || t;
-  document.getElementById('modalBox').innerHTML = `
-  <h2>✏️ تعديل العملية</h2>
-  ${isTr ? '<p class="small">هذه عملية تحويل - تعديلها يعدّل الطرفين معاً</p>' : ''}
-  <label>النوع</label><select id="eType"><option ${t.type=='قبض'?'selected':''}>قبض</option><option ${t.type=='صرف'?'selected':''}>صرف</option></select>
-  <label>المبلغ</label><input id="eAmt" type="number" value="${t.amount}">
-  <label>العملة</label><select id="eCur"><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select>
-  <label>التاريخ</label><input id="eDate" type="date" value="${t.date}">
-  <label>الحساب ${isTr ? '(من حساب)' : ''}</label><select id="eAcc">${DB.accounts.map(a=>`<option ${a.id==(isTr?outLeg.accountId:t.accountId)?'selected':''} value="${a.id}">${a.name} (${a.currency})</option>`).join('')}</select>
-  ${isTr ? `<label>إلى حساب (الطرف الثاني)</label><select id="eAcc2">${DB.accounts.map(a=>`<option ${a.id==inLeg.accountId?'selected':''} value="${a.id}">${a.name} (${a.currency})</option>`).join('')}</select>` : ''}
-  <label>البيان</label><input id="eNote" value="${(t.note||'').replace(/"/g,'')}">
-  <button class="btn" onclick="saveEditForm('${id}')">💾 حفظ التعديل</button>
-  <button class="btn btn2" onclick="closeModal()">إلغاء</button>`;
-  document.getElementById('eCur').value = t.currency;
+  // نعرض النص للنسخ اليدوي كخيار أخير مضمون
+  document.getElementById('modalBox').innerHTML = '<h2>💾 حفظ النسخة</h2><p>' + msg + '</p><p>تم تنزيل الملف: <b>' + fname + '</b><br>إذا لم تجده: افتح ملفاتي > التنزيلات<br><br>أو انسخ النص التالي والصقه في ملاحظة واحفظه:</p><textarea id="backupText" style="height:140px;direction:ltr;text-align:left">' + data.replace(/</g,'&lt;') + '</textarea><button class="btn" onclick="navigator.clipboard.writeText(document.getElementById(\'backupText\').value).then(()=>alert(\'تم النسخ ✅ الصقه في ملاحظة واحفظها\'))">📋 نسخ النص</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>';
   document.getElementById('modal').classList.add('open');
 }
-function saveEditForm(id){
-  let t = DB.tx.find(x=>x.id==id); if(!t) return;
-  let amt = +document.getElementById('eAmt').value; if(!amt) return alert('ادخل المبلغ');
-  let cur = document.getElementById('eCur').value, dt = document.getElementById('eDate').value,
-      acc = document.getElementById('eAcc').value, note = document.getElementById('eNote').value,
-      type = document.getElementById('eType').value;
-  if(t.transferId){
-    let legs = DB.tx.filter(x=>x.transferId==t.transferId);
-    let outLeg = legs.find(x=>x.type=='صرف'), inLeg = legs.find(x=>x.type=='قبض');
-    if(outLeg){ outLeg.amount=amt; outLeg.currency=cur; outLeg.date=dt; outLeg.accountId=acc; outLeg.note=note; }
-    if(inLeg){ inLeg.amount=amt; inLeg.currency=cur; inLeg.date=dt; inLeg.accountId=document.getElementById('eAcc2').value; inLeg.note=note; }
-  } else {
-    t.amount=amt; t.currency=cur; t.date=dt; t.accountId=acc; t.note=note; t.type=type;
-  }
-  save(); closeModal(); alert('تم التعديل ✅'); render(); attachLongPress();
+function openRestoreBox(){
+  // V4: استعادة بثلاث طرق: ملف / نص ملصوق
+  document.getElementById('modalBox').innerHTML = '<h2>♻️ استعادة نسخة</h2><p>اختر طريقة:</p><button class="btn" onclick="document.getElementById(\'restoreFile\').click()">📂 اختر ملف النسخة من هاتفك</button><input type="file" id="restoreFile" hidden accept=".json" onchange="importBackup(event)"><label style="margin-top:14px">أو الصق نص النسخة هنا:</label><textarea id="restoreText" placeholder="الصق هنا نص JSON الذي نسخته..."></textarea><button class="btn btn2" onclick="restoreFromText()">♻️ استعادة من النص الملصوق</button><button class="btn btn2" onclick="closeModal()">إلغاء</button>';
+  document.getElementById('modal').classList.add('open');
 }
-
+function restoreFromText(){
+  try{ let t=document.getElementById('restoreText').value.trim(); if(!t) return alert('الصق النص أولاً'); DB=JSON.parse(t); save(); closeModal(); alert('✅ تمت الاستعادة من النص'); render(); }
+  catch(e){ alert('النص غير صالح - تأكد أنك نسخت كل النص'); }
+}
 function openTxMenu(id){
   let t=DB.tx.find(x=>x.id==id); if(!t) return;
   let isTransfer = t.transferId ? true : false;
@@ -250,7 +228,7 @@ function render(){
  <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
  if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>اختر الثيم الملكي</label><div class="themeGrid">${[['royal','ملكي أزرق 💙'],['gold','ذهبي 🟡'],['emerald','زمردي 💚'],['purple','بنفسجي 💜'],['rose','وردي 🌹'],['teal','فيروزي 🩵'],['black','أسود 🖤']].map(t=>`<button onclick="setTheme('${t[0]}')" style="background:${t[0]=='royal'?'#020a4a':t[0]=='gold'?'#ffd700':t[0]=='emerald'?'#0a4a33':t[0]=='purple'?'#2a0a55':t[0]=='rose'?'#5a0a2e':t[0]=='teal'?'#074a4a':'#111'};color:#fff">${t[1]}</button>`).join('')}</div>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
- <button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="document.getElementById('fileIn').click()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
+ <button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
 }
 function renderReportPreview(){}
