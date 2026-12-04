@@ -21,7 +21,7 @@ jobs:
       - name: Init Capacitor (if no config)
         run: npx cap init "حساباتي" com.aljarb.hisabati --web-dir=www || echo "init skipped - config exists"
       - name: Add Android platform
-        if [ ! -d android/app ]; then npx cap add android; else echo "android already exists - skip"; fi
+        run: if [ ! -d android/app ]; then npx cap add android; else echo "android already exists - skip"; fi
       - name: Sync web to Android
         run: npx cap sync android
       - name: Copy native MainActivity (print + backup)
