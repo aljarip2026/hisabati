@@ -12,10 +12,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
-      - run: npx cap add android || true
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Install Capacitor
+        run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
+      - name: Init Capacitor (if no config)
+        run: npx cap init "حساباتي" com.aljarb.hisabati --web-dir=www || echo "init skipped - config exists"
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Sync web to Android
+        run: npx cap sync android
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: hisabati-apk
