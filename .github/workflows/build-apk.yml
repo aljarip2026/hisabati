@@ -17,7 +17,7 @@ jobs:
       - name: Prepare web assets - create www from root index
         run: mkdir -p www && cp index.html www/index.html && ls -lh www/ && test -f www/index.html && echo "www/index.html OK"
       - name: Install Capacitor
-        run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
+        run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6 @capacitor/filesystem@6
       - name: Init Capacitor (if no config)
         run: npx cap init "حساباتي" com.aljarb.hisabati --web-dir=www || echo "init skipped - config exists"
       - name: Add Android platform
