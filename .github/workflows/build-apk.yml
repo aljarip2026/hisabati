@@ -24,6 +24,10 @@ jobs:
         run: npx cap add android
       - name: Sync web to Android
         run: npx cap sync android
+      - name: Copy native MainActivity (print + backup)
+        run: |
+          cp android/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java
+          echo "MainActivity replaced"
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
