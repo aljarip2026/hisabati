@@ -12,10 +12,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install
+      - run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
       - run: npx cap add android || true
       - run: npx cap sync android
-      - run: cd android && ./gradlew assembleDebug
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: hisabati-apk
