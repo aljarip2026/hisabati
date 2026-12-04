@@ -100,7 +100,8 @@ function reportHTML(){
 }
 async function printReport(){
   // V7 - أولاً الجسر الأصلي AndroidHisabati.printHtml -> قائمة طباعة الأندرويد مباشرة
-  try{ if(window.AndroidHisabati && window.AndroidHisabati.printHtml){ window.AndroidHisabati.printHtml(reportHTML()); // V8: الجافا تغلفه في صفحة كاملة وتنتظر الرسم return; } }catch(e){}
+  // V9: الجافا تغلف الكشف في صفحة كاملة وتنتظر الرسم
+  try{ if(window.AndroidHisabati && window.AndroidHisabati.printHtml){ window.AndroidHisabati.printHtml(reportHTML()); return; } }catch(e){}
   // V6 - الطباعة بدون إضافة وهمية: نشارك الكشف كملف HTML، ومن قائمة المشاركة اختر "طباعة"
   // هذا يفتح نافذة طباعة الأندرويد الأصلية (Save as PDF / طابعة) لأنها ميزة نظام وليست إضافة
   let h = reportHTML();
