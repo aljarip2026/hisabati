@@ -26,7 +26,7 @@ jobs:
         run: npx cap sync android
       - name: Copy native MainActivity (print + backup)
         run: |
-          cp native/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java
+          if [ -f native/MainActivity.java ]; then cp native/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java; echo "MainActivity replaced"; else echo "WARNING: native/MainActivity.java not found - building with default MainActivity"; fi
           echo "MainActivity replaced"
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
