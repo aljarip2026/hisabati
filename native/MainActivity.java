@@ -14,6 +14,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends BridgeActivity {
+    private android.webkit.WebView printWebView; // نثبته كحقل لكي لا تحذفه الذاكرة قبل الطباعة
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -40,23 +41,33 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
-        // 2) طباعة أصلية: تفتح قائمة طباعة الأندرويد (Save as PDF / طابعة) مباشرة
+        // 2) طباعة أصلية: صفحة كاملة + انتظار الرسم + تثبيت WebView
         @JavascriptInterface
-        public void printHtml(String html) {
+        public void printHtml(String bodyHtml) {
             runOnUiThread(() -> {
-                WebView wv = new WebView(MainActivity.this);
-                wv.setWebViewClient(new WebViewClient() {
+                // غلّف القطعة في صفحة كاملة بتنسيق الجدول داخلها - بدون هذا تطلع الورقة فاضية
+                String full = "<html dir=\"rtl\" lang=\"ar\"><head><meta charset=\"utf-8\">"
+                    + "<style>body{font-family:sans-serif;direction:rtl;text-align:right;padding:12px;color:#111;background:#fff}"
+                    + "h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:10px}"
+                    + "th,td{border:1px solid #333;padding:8px;font-size:14px;text-align:center}"
+                    + "th{background:#020a4a;color:#ffd700}.total{background:#fff7cc;font-weight:bold}</style></head>"
+                    + "<body>" + bodyHtml + "</body></html>";
+                printWebView = new WebView(MainActivity.this);
+                printWebView.setWebViewClient(new WebViewClient() {
                     @Override
                     public void onPageFinished(WebView view, String url) {
-                        PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
-                        PrintAttributes attrs = new PrintAttributes.Builder()
-                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                                .build();
-                        pm.print("كشف حساب - حساباتي", view.createPrintDocumentAdapter("kashf"), attrs);
+                        // انتظر 800ms حتى يُرسم الجدول كاملاً قبل الطباعة - بدون الانتظار تطلع فاضية
+                        view.postDelayed(() -> {
+                            PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                            PrintAttributes attrs = new PrintAttributes.Builder()
+                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                    .build();
+                            pm.print("كشف حساب - حساباتي", view.createPrintDocumentAdapter("kashf"), attrs);
+                        }, 800);
                     }
                 });
-                wv.loadDataWithBaseURL(null, html, "text/HTML", "UTF-8", null);
+                printWebView.loadDataWithBaseURL(null, full, "text/HTML", "UTF-8", null);
             });
         }
     }
