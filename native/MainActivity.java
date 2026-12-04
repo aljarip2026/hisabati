@@ -15,11 +15,27 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends BridgeActivity {
     private android.webkit.WebView printWebView; // نثبته كحقل لكي لا تحذفه الذاكرة قبل الطباعة
+    private void installBridge() {
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().addJavascriptInterface(new HisabatiBridge(), "AndroidHisabati");
+            }
+        } catch (Exception e) { /* سيُعاد المحاولة في onStart */ }
+    }
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // جسر أصلي: JS ينادي AndroidHisabati.saveBackup / printHtml مباشرة
-        getBridge().getWebView().addJavascriptInterface(new HisabatiBridge(), "AndroidHisabati");
+        installBridge();
+    }
+    @Override
+    protected void onStart() {
+        super.onStart();
+        installBridge(); // الجسر يُثبَّت هنا لأن Bridge يكون جاهزاً تماماً
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        installBridge();
     }
 
     public class HisabatiBridge {
