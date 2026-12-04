@@ -99,6 +99,8 @@ function reportHTML(){
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
 async function printReport(){
+  // V7 - أولاً الجسر الأصلي AndroidHisabati.printHtml -> قائمة طباعة الأندرويد مباشرة
+  try{ if(window.AndroidHisabati && window.AndroidHisabati.printHtml){ window.AndroidHisabati.printHtml(reportHTML()); return; } }catch(e){}
   // V6 - الطباعة بدون إضافة وهمية: نشارك الكشف كملف HTML، ومن قائمة المشاركة اختر "طباعة"
   // هذا يفتح نافذة طباعة الأندرويد الأصلية (Save as PDF / طابعة) لأنها ميزة نظام وليست إضافة
   let h = reportHTML();
@@ -138,6 +140,16 @@ function downloadTextFile(content, filename, mime){
   return true;
 }
 async function exportBackupV2(){
+  // V7 - أولاً الجسر الأصلي: حفظ مباشر في الذاكرة الداخلية Documents/Hisabati
+  try{
+    if(window.AndroidHisabati && window.AndroidHisabati.saveBackup){
+      let _d = JSON.stringify(DB, null, 2);
+      let _f = 'hisabati-backup-' + new Date().toISOString().slice(0,10) + '.json';
+      let _r = window.AndroidHisabati.saveBackup(_d, _f);
+      if(_r && _r.indexOf('OK:')===0){ alert('✅ تم الحفظ في ملفات هاتفك\n' + _r.replace('OK:','') + '\nافتح: ملفاتي > المستندات > Hisabati'); return; }
+      else { alert('خطأ الحفظ الأصلي: ' + _r); }
+    }
+  }catch(e){ alert('خطأ الجسر الأصلي: ' + e.message); }
   // V5: حفظ حقيقي في ملف التطبيق - عبر Filesystem الأصلية
   let data = JSON.stringify(DB, null, 2);
   let fname = 'hisabati-backup-' + new Date().toISOString().slice(0,10) + '.json';
