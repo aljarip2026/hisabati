@@ -12,6 +12,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Check files in repo
+        run: ls -la && echo "--- root index? ---" && ls -l index.html && echo "--- www? ---" && ls -la www || echo "www folder MISSING - will create it"
+      - name: Prepare web assets - create www from root index
+        run: mkdir -p www && cp index.html www/index.html && ls -lh www/ && test -f www/index.html && echo "www/index.html OK"
       - name: Install Capacitor
         run: npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
       - name: Init Capacitor (if no config)
