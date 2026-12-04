@@ -31,9 +31,9 @@ jobs:
         run: |
           if [ ! -f native/MainActivity.java ]; then echo "ERROR: native/MainActivity.java is missing - create it first"; exit 1; fi; mkdir -p android/app/src/main/java/com/aljarb/hisabati; cp native/MainActivity.java android/app/src/main/java/com/aljarb/hisabati/MainActivity.java; grep -q "AndroidHisabati" android/app/src/main/java/com/aljarb/hisabati/MainActivity.java && echo "Bridge verified: AndroidHisabati found" || (echo "ERROR: Bridge not found in MainActivity"; exit 1)
           echo "MainActivity replaced"
-      - name: Generate launcher icons (after cap add)
+      - name: Generate launcher icons incl. foreground (after cap add)
         run: |
-          if [ -f assets/icon.png ]; then pip3 install Pillow -q; python3 -c "from PIL import Image; import os; src='assets/icon.png'; im=Image.open(src).convert('RGBA'); sizes={'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}; [ (os.makedirs(f'android/app/src/main/res/{k}', exist_ok=True), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher.png'), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher_round.png')) for k,v in sizes.items() ]; print('launcher icons generated')" || echo "WARNING: icon resize failed - build continues with default icon"; else echo "WARNING: assets/icon.png not found - using default icon"; fi
+          if [ -f assets/icon.png ]; then pip3 install Pillow -q; python3 -c "from PIL import Image; import os; src='assets/icon.png'; im=Image.open(src).convert('RGBA'); sizes={'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}; [ (os.makedirs(f'android/app/src/main/res/{k}', exist_ok=True), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher.png'), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher_round.png'), im.resize((v,v)).save(f'android/app/src/main/res/{k}/ic_launcher_foreground.png')) for k,v in sizes.items() ]; print('launcher icons generated')" || echo "WARNING: icon resize failed - build continues with default icon"; else echo "WARNING: assets/icon.png not found - using default icon"; fi
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
