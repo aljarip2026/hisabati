@@ -98,10 +98,18 @@ function reportHTML(){
   let net=totC-totD;
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
+
+function testBridge(){
+  let has = !!(window.AndroidHisabati && window.AndroidHisabati.saveBackup && window.AndroidHisabati.printHtml);
+  alert(has ? '✅ الجسر الأصلي مركّب - الطباعة والحفظ المباشر ستعمل' : '❌ الجسر الأصلي غير مركّب في هذا الـ APK\n\nالسبب: ملف native/MainActivity.java غير موجود في المستودع أو البناء لم ينسخه.\n\nالحل: تأكد من وجود native/MainActivity.java (V3) وملف البناء V13، ثم اعمل Commit وسيعيد البناء نفسه.');
+  return has;
+}
+
 async function printReport(){
   // V7 - أولاً الجسر الأصلي AndroidHisabati.printHtml -> قائمة طباعة الأندرويد مباشرة
   // V9: الجافا تغلف الكشف في صفحة كاملة وتنتظر الرسم
   try{ if(window.AndroidHisabati && window.AndroidHisabati.printHtml){ window.AndroidHisabati.printHtml(reportHTML()); return; } }catch(e){}
+  if(!window.AndroidHisabati){ testBridge(); return; }
   // V6 - الطباعة بدون إضافة وهمية: نشارك الكشف كملف HTML، ومن قائمة المشاركة اختر "طباعة"
   // هذا يفتح نافذة طباعة الأندرويد الأصلية (Save as PDF / طابعة) لأنها ميزة نظام وليست إضافة
   let h = reportHTML();
@@ -141,6 +149,8 @@ function downloadTextFile(content, filename, mime){
   return true;
 }
 async function exportBackupV2(){
+  if(!window.AndroidHisabati){ /* سنحاول Filesystem أولاً، وإذا فشل سيظهر التشخيص */ }
+
   // V7 - أولاً الجسر الأصلي: حفظ مباشر في الذاكرة الداخلية Documents/Hisabati
   try{
     if(window.AndroidHisabati && window.AndroidHisabati.saveBackup){
@@ -265,7 +275,7 @@ function render(){
  <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
  if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>اختر الثيم الملكي</label><div class="themeGrid">${[['royal','ملكي أزرق 💙'],['gold','ذهبي 🟡'],['emerald','زمردي 💚'],['purple','بنفسجي 💜'],['rose','وردي 🌹'],['teal','فيروزي 🩵'],['black','أسود 🖤']].map(t=>`<button onclick="setTheme('${t[0]}')" style="background:${t[0]=='royal'?'#020a4a':t[0]=='gold'?'#ffd700':t[0]=='emerald'?'#0a4a33':t[0]=='purple'?'#2a0a55':t[0]=='rose'?'#5a0a2e':t[0]=='teal'?'#074a4a':'#111'};color:#fff">${t[1]}</button>`).join('')}</div>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
- <button class="btn btn2" onclick="checkPlugins()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
+ <button class="btn btn2" onclick="testBridge()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
 }
 function renderReportPreview(){}
