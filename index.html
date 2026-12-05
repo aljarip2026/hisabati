@@ -338,12 +338,12 @@ async function exportBackupV2(){
   alert('⚠️ لم يتم الحفظ تلقائياً\\nالأخطاء: ' + errors.join(' | ') + '\\n\\nالسبب: هذا الـ APK قديم ولم تُبنَ فيه إضافة Filesystem.\\nالحل: حدّث package.json + build-apk (V6) وأعد البناء.');
   downloadTextFile(data, fname, 'application/json');
   document.getElementById('modalBox').innerHTML = '<h2>💾 حفظ النسخة يدوياً</h2><p>تم تنزيل الملف: <b>' + fname + '</b><br>افتح ملفاتي > التنزيلات وستجده.<br>أو انسخ النص واحفظه:</p><textarea id="backupText" style="height:120px;direction:ltr;text-align:left">' + data.replace(/</g,'&lt;') + '</textarea><button class="btn" onclick="navigator.clipboard.writeText(document.getElementById(\'backupText\').value).then(()=>alert(\'تم النسخ ✅\'))">📋 نسخ النص</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>';
-  document.getElementById('modal').classList.add('open');
+  openModal();
 }
 function openRestoreBox(){
   // V4: استعادة بثلاث طرق: ملف / نص ملصوق
   document.getElementById('modalBox').innerHTML = '<h2>♻️ استعادة نسخة</h2><p>اختر طريقة:</p><button class="btn" onclick="document.getElementById(\'restoreFile\').click()">📂 اختر ملف النسخة من هاتفك</button><input type="file" id="restoreFile" hidden accept=".json" onchange="importBackup(event)"><label style="margin-top:14px">أو الصق نص النسخة هنا:</label><textarea id="restoreText" placeholder="الصق هنا نص JSON الذي نسخته..."></textarea><button class="btn btn2" onclick="restoreFromText()">♻️ استعادة من النص الملصوق</button><button class="btn btn2" onclick="closeModal()">إلغاء</button>';
-  document.getElementById('modal').classList.add('open');
+  openModal();
 }
 function restoreFromText(){
   try{ let t=document.getElementById('restoreText').value.trim(); if(!t) return alert('الصق النص أولاً'); DB=JSON.parse(t); save(); closeModal(); alert('✅ تمت الاستعادة من النص'); render(); }
@@ -367,7 +367,7 @@ function openTxMenu(id){ toggleTxActions(id); }
 function openThemePopup(){
   let themes=[['royal','👑 ملكي أزرق ذهبي','#020a4a'],['gold','✨ ذهبي فاخر','#854d0e'],['royalPurple','👑 ملكي بنفسجي','#3b1d6e'],['royalTeal','👑 ملكي فيروزي','#0b4a5a'],['royalBlack','👑 ملكي أسود ذهبي','#1c1c1c'],['royalMaroon','👑 ملكي عنابي','#5a1220'],['royalNavy','👑 ملكي كحلي','#0a1a4a'],['royalChampagne','👑 ملكي شامبين','#5a4632'],['emerald','💚 زمردي','#065f46'],['ruby','❤️ ياقوتي','#7f1d2e'],['ocean','🌊 محيط','#075985'],['sunset','🌇 غروب','#9a3412'],['forest','🌲 غابة','#365314'],['midnight','🌑 ليلي','#1e1e1e'],['violet','💜 بنفسجي','#5b21b6'],['coffee','☕ قهوة','#57534e'],['royalSilver','🤍 ملكي فضي','#3a3f4d']];
   document.getElementById('modalBox').innerHTML = `<h2>👑 الثيمات الملكية الراقية</h2><p class="small">اختر ثيماً - يتغير التطبيق فوراً</p><div class="themeGrid2">${themes.map(t=>`<button onclick="setTheme('${t[0]}');closeModal()" style="background:${t[2]}">${t[1]}${DB.settings.theme==t[0]?' ✓':''}</button>`).join('')}</div><button class="btn btn2" onclick="closeModal()">✕ إغلاق</button>`;
-  document.getElementById('modal').classList.add('open');
+  openModal();
 }
 // V16: تعديل الحساب بنافذة (اسم + نوع + عملة + رصيد افتتاحي)
 function openAccForm(id){
@@ -375,7 +375,7 @@ function openAccForm(id){
   document.getElementById('modalBox').innerHTML = `<h2>✏️ تعديل الحساب</h2><label>اسم الحساب</label><input id="eAccName" value="${(a.name||'').replace(/"/g,'') }"><label>نوع الحساب</label><select id="eAccType"><option>صندوق</option><option>شخص</option><option>بنك</option><option>أخرى</option></select><label>العملة</label><select id="eAccCur"><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select><label>الرصيد الافتتاحي</label><input id="eAccOpen" type="number" value="${a.open||0}"><div style="display:flex;gap:8px"><button class="btn" onclick="saveAccEdit('${a.id}')">💾 حفظ</button><button class="btn btn2" onclick="closeModal()">✕ إلغاء</button></div>`;
   document.getElementById('eAccType').value=a.type||'صندوق';
   document.getElementById('eAccCur').value=a.currency||'YER';
-  document.getElementById('modal').classList.add('open');
+  openModal();
 }
 function saveAccEdit(id){
   let a=DB.accounts.find(x=>x.id==id); if(!a) return;
@@ -414,7 +414,7 @@ function openEditForm(id){
   document.getElementById('eCur').value = t.currency || 'YER';
   if(isTr){ document.getElementById('eAccFrom').value = outLeg.accountId; document.getElementById('eAccTo').value = inLeg.accountId; }
   else { document.getElementById('eAcc').value = t.accountId; }
-  document.getElementById('modal').classList.add('open');
+  openModal();
 }
 function saveEditTx(){
   let t=DB.tx.find(x=>x.id==_editId); if(!t) return;
@@ -454,10 +454,17 @@ function accName(id){let a=DB.accounts.find(x=>x.id==id);return a?a.name+' ('+a.
 function balance(accId,curr){let a=DB.accounts.find(x=>x.id==accId);let b=a?Number(a.open||0):0;DB.tx.filter(t=>t.accountId==accId&&(!curr||curr=='all'||t.currency==curr)).forEach(t=>{b+=t.type=='قبض'?Number(t.amount):-Number(t.amount)});return b}
 function showPage(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));let m={home:'n-home',add:'n-add',transfer:'n-transfer',report:'n-report',accounts:'n-accounts'};if(m[p])document.getElementById(m[p]).classList.add('active');render();let _s=document.getElementById('themeSelect'); if(_s) _s.value=DB.settings.theme; attachLongPress();window.scrollTo(0,0)}
 function attachLongPress(){ document.querySelectorAll('[data-tx]').forEach(el=>longPress(el, el.getAttribute('data-tx'))); }
+// V22: زر رجوع الهاتف يقفل أي نافذة/قائمة مفتوحة
+let ovStack=[]; let ovFromUI=false;
+function pushOv(name){ if(ovStack[ovStack.length-1]==name) return; ovStack.push(name); try{history.pushState({ov:name},'');}catch(e){} }
+function closeTopOv(){ let n=ovStack.pop(); if(n=='drawer') document.getElementById('drawer').classList.remove('open'); if(n=='modal') document.getElementById('modal').classList.remove('open'); }
+function consumeOv(name){ if(ovStack.length && ovStack[ovStack.length-1]==name){ ovStack.pop(); ovFromUI=true; try{history.back();}catch(e){} return true; } return false; }
+window.addEventListener('popstate', function(){ if(ovFromUI){ ovFromUI=false; return; } if(ovStack.length){ closeTopOv(); } });
+function openModal(){ pushOv('modal'); openModal(); }
 function go(p){closeDrawer();showPage(p)}
-function openDrawer(){document.getElementById('drawer').classList.add('open')} function closeDrawer(){document.getElementById('drawer').classList.remove('open')}
-function contact(){closeDrawer();document.getElementById('modalBox').innerHTML=`<h2>تواصل معنا - الجرب</h2><p style="font-size:22px;text-align:center">784693794</p><button class="btn" onclick="window.open('https://wa.me/967784693794')">💬 واتساب</button><button class="btn btn2" onclick="window.location.href='tel:+967784693794'">📞 اتصال</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>`;document.getElementById('modal').classList.add('open')}
-function closeModal(){document.getElementById('modal').classList.remove('open')}
+function openDrawer(){pushOv('drawer');document.getElementById('drawer').classList.add('open')} function closeDrawer(){ if(!document.getElementById('drawer').classList.contains('open')) return; if(!consumeOv('drawer')) document.getElementById('drawer').classList.remove('open'); else document.getElementById('drawer').classList.remove('open'); }
+function contact(){closeDrawer();document.getElementById('modalBox').innerHTML=`<h2>تواصل معنا - الجرب</h2><p style="font-size:22px;text-align:center">784693794</p><button class="btn" onclick="window.open('https://wa.me/967784693794')">💬 واتساب</button><button class="btn btn2" onclick="window.location.href='tel:+967784693794'">📞 اتصال</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>`;openModal()}
+function closeModal(){ if(!document.getElementById('modal').classList.contains('open')) return; document.getElementById('modal').classList.remove('open'); consumeOv('modal'); }
 function render(){
  let el=document.getElementById('app');
  if(page=='home'){let totalIn=0,totalOut=0;DB.tx.forEach(t=>t.type=='قبض'?totalIn+=+t.amount:totalOut+=+t.amount);
@@ -487,7 +494,7 @@ function filteredTx(){let now=new Date(),list=[...DB.tx];if(filter.account!='all
  if(filter.period=='day'){let d=now.toISOString().slice(0,10);list=list.filter(t=>t.date==d)} if(filter.period=='month'){list=list.filter(t=>t.date.slice(0,7)==now.toISOString().slice(0,7))} if(filter.period=='year'){list=list.filter(t=>t.date.slice(0,4)==String(now.getFullYear()))} if(filter.period=='custom'&&filter.from&&filter.to){list=list.filter(t=>t.date>=filter.from&&t.date<=filter.to)} return list.sort((a,b)=>a.date.localeCompare(b.date))}
 function showReport(){let list=filteredTx(),totD=0,totC=0,bal=0,rows=list.map(t=>{let d=t.type=='صرف'?+t.amount:0,c=t.type=='قبض'?+t.amount:0;totD+=d;totC+=c;bal+=c-d;return `<tr><td>${t.date}</td><td>${t.note||''}<br><small>${accName(t.accountId)}</small></td><td>${d?fmt(d):''}</td><td>${c?fmt(c):''}</td><td>${fmt(bal)}</td></tr>`}).join('');
  let net=totC-totD;let netCell=net>=0?`<td></td><td>${fmt(net)}</td><td></td>`: `<td></td><td></td><td>${fmt(Math.abs(net))}</td>`;
- document.getElementById('modalBox').innerHTML=`<div class="noPrint" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="printReport()">🖨️ طباعة</button><button class="btn btn2" style="flex:1" onclick="savePDF()">📄 حفظ PDF</button><button class="btn btn2" style="flex:1" onclick="closeModal()">✕</button></div><div id="printArea"><h2 style="text-align:center">كشف حساب - <img src="icon.png" alt="" style="width:38px;height:38px;border-radius:10px;vertical-align:middle;object-fit:cover" onerror="this.style.display='none'"> حساباتي</h2><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><div class="tableWrap"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات في هذا الفلتر - جرب: كل العملات / هذه السنة</td></tr>'}<tr class="total"><td colspan=2>الإجمالي</td><td>${fmt(totD)}</td><td>${fmt(totC)}</td><td>${fmt(bal)}</td></tr><tr class="total"><td colspan=2>صافي الرصيد</td>${net>=0?`<td></td><td>${fmt(net)} دائن</td><td></td>`:`<td>${fmt(Math.abs(net))} مدين</td><td></td><td></td>`}</tr></table></div></div>`;document.getElementById('modal').classList.add('open')}
+ document.getElementById('modalBox').innerHTML=`<div class="noPrint" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="printReport()">🖨️ طباعة</button><button class="btn btn2" style="flex:1" onclick="savePDF()">📄 حفظ PDF</button><button class="btn btn2" style="flex:1" onclick="closeModal()">✕</button></div><div id="printArea"><h2 style="text-align:center">كشف حساب - <img src="icon.png" alt="" style="width:38px;height:38px;border-radius:10px;vertical-align:middle;object-fit:cover" onerror="this.style.display='none'"> حساباتي</h2><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><div class="tableWrap"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات في هذا الفلتر - جرب: كل العملات / هذه السنة</td></tr>'}<tr class="total"><td colspan=2>الإجمالي</td><td>${fmt(totD)}</td><td>${fmt(totC)}</td><td>${fmt(bal)}</td></tr><tr class="total"><td colspan=2>صافي الرصيد</td>${net>=0?`<td></td><td>${fmt(net)} دائن</td><td></td>`:`<td>${fmt(Math.abs(net))} مدين</td><td></td><td></td>`}</tr></table></div></div>`;openModal()}
 function savePDF(){ printReport(); return; }
 function savePDFOLD(){window.print();alert('اختر من نافذة الطباعة: حفظ كـ PDF - وسيُحفظ في ملفات هاتفك')}
 function addTx(){let amt=+document.getElementById('amt').value;if(!amt)return alert('ادخل المبلغ');DB.tx.push({id:Date.now()+'' ,type:txType,amount:amt,currency:document.getElementById('cur').value,date:document.getElementById('dt').value,accountId:document.getElementById('acc').value,note:document.getElementById('note').value});save();alert('تم الحفظ ✅');showPage('home')}
