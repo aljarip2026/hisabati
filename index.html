@@ -122,6 +122,28 @@ table button{padding:5px 7px !important;font-size:11px !important;border-radius:
 .drawerBrand .brandName{font-family:'Amiri','Traditional Arabic','Segoe UI',serif;font-size:30px;font-weight:700;color:var(--gold);text-shadow:0 0 14px rgba(255,215,0,.55),0 2px 0 rgba(0,0,0,.3);letter-spacing:1px}
 .drawerBrand .brandPhone{font-size:13px;color:var(--gold);opacity:.9;letter-spacing:1px}
 
+
+/* V18 - عصري خرافي */
+/* الثيم الفضي الملكي */
+body[data-theme="royalSilver"]{--bg:#16181f;--bg2:#2e333f;--card:#3d4352;--gold:#e5e7eb;--gold2:#c0c8d4;--text:#fff;--muted:#e5e7eb}
+/* القائمة الجانبية: التبويبات ترجع للحافة */
+.drawer a{margin:4px 0 !important;border-radius:0 !important;border-left:none !important;border-right:none !important;text-align:right !important;padding:12px 16px !important}
+/* تصدير / استيراد في الوسط بألوان فخمة خفيفة */
+.drawerDataExport{margin:6px 22px !important;border-radius:14px !important;text-align:center !important;font-weight:700;background:linear-gradient(135deg,#d1fae5,#a7f3d0) !important;color:#064e3b !important;border:1px solid #6ee7b7 !important}
+.drawerDataImport{margin:6px 22px !important;border-radius:14px !important;text-align:center !important;font-weight:700;background:linear-gradient(135deg,#dbeafe,#bfdbfe) !important;color:#1e3a8a !important;border:1px solid #93c5fd !important}
+/* زر إغلاق أسود / رمادي */
+.drawerClose{background:#1f2937 !important;color:#e5e7eb !important;border:1px solid #4b5563 !important}
+/* اسم الجرب + الرقم جنب بعض (مو تحت بعض) */
+.drawerBrand{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.drawerBrand .brandName{font-size:27px}
+.drawerBrand .brandPhone{font-size:15px;letter-spacing:1px}
+/* الرئيسية شفافة أكثر + لمسة زجاجية */
+.card{background:color-mix(in srgb, var(--card) 66%, transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,215,0,.35) !important;box-shadow:0 10px 28px rgba(0,0,0,.28) !important}
+body{background:linear-gradient(160deg,var(--bg),var(--bg2)) !important}
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold2)) !important;color:#111 !important;box-shadow:0 6px 16px rgba(0,0,0,.3) !important;border:none !important}
+.btn.btn2{background:rgba(255,255,255,.12) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important;box-shadow:none !important}
+.aboutBadge{display:inline-block;padding:6px 12px;margin:3px;border-radius:20px;background:rgba(255,215,0,.14);border:1px solid rgba(255,215,0,.4);font-size:12px;color:var(--gold)}
+
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
@@ -139,10 +161,10 @@ table button{padding:5px 7px !important;font-size:11px !important;border-radius:
 </nav>
 
 <aside id="drawer"><div class="drawer">
-<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div class="drawerBrand"><span class="brandName">الجرب</span><br><span class="brandPhone">784693794</span></div></div>
+<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div class="drawerBrand"><span class="brandName">الجرب</span><span class="brandPhone">• 784693794</span></div></div>
 <a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('add')">➕ إضافة حركة</a><a onclick="go('transfer')">🔄 تحويل بين الحسابات</a><a onclick="go('report')">📊 التقرير / كشف الحساب</a><a onclick="go('accounts')">🏦 الحسابات</a><a onclick="go('settings')">⚙️ الإعدادات والثيمات</a><a onclick="contact()">📞 تواصل معنا</a><a onclick="go('about')">ℹ️ حول التطبيق</a>
-<a onclick="closeDrawer();exportBackupV2()">📤 تصدير بيانات</a>
-<a onclick="closeDrawer();openRestoreBox()">📥 استيراد بيانات</a>
+<a class="drawerDataExport" onclick="closeDrawer();exportBackupV2()">📤 تصدير بيانات</a>
+<a class="drawerDataImport" onclick="closeDrawer();openRestoreBox()">📥 استيراد بيانات</a>
 <a class="drawerClose" onclick="closeDrawer()">✕ إغلاق</a>
 <div class="drawerFoot"><div class="goldSmall">✨ الجرب • 784693794 ✨</div></div>
 </div></aside>
@@ -287,7 +309,7 @@ function openTxMenu(id){
 
 // V16: قائمة الثيمات الملكية من زر الهيدر
 function openThemePopup(){
-  let themes=[['royal','👑 ملكي أزرق ذهبي','#020a4a'],['gold','✨ ذهبي فاخر','#854d0e'],['royalPurple','👑 ملكي بنفسجي','#3b1d6e'],['royalTeal','👑 ملكي فيروزي','#0b4a5a'],['royalBlack','👑 ملكي أسود ذهبي','#1c1c1c'],['royalMaroon','👑 ملكي عنابي','#5a1220'],['royalNavy','👑 ملكي كحلي','#0a1a4a'],['royalChampagne','👑 ملكي شامبين','#5a4632'],['emerald','💚 زمردي','#065f46'],['ruby','❤️ ياقوتي','#7f1d2e'],['ocean','🌊 محيط','#075985'],['sunset','🌇 غروب','#9a3412'],['forest','🌲 غابة','#365314'],['midnight','🌑 ليلي','#1e1e1e'],['violet','💜 بنفسجي','#5b21b6'],['coffee','☕ قهوة','#57534e']];
+  let themes=[['royal','👑 ملكي أزرق ذهبي','#020a4a'],['gold','✨ ذهبي فاخر','#854d0e'],['royalPurple','👑 ملكي بنفسجي','#3b1d6e'],['royalTeal','👑 ملكي فيروزي','#0b4a5a'],['royalBlack','👑 ملكي أسود ذهبي','#1c1c1c'],['royalMaroon','👑 ملكي عنابي','#5a1220'],['royalNavy','👑 ملكي كحلي','#0a1a4a'],['royalChampagne','👑 ملكي شامبين','#5a4632'],['emerald','💚 زمردي','#065f46'],['ruby','❤️ ياقوتي','#7f1d2e'],['ocean','🌊 محيط','#075985'],['sunset','🌇 غروب','#9a3412'],['forest','🌲 غابة','#365314'],['midnight','🌑 ليلي','#1e1e1e'],['violet','💜 بنفسجي','#5b21b6'],['coffee','☕ قهوة','#57534e'],['royalSilver','🤍 ملكي فضي','#3a3f4d']];
   document.getElementById('modalBox').innerHTML = `<h2>👑 الثيمات الملكية الراقية</h2><p class="small">اختر ثيماً - يتغير التطبيق فوراً</p><div class="themeGrid2">${themes.map(t=>`<button onclick="setTheme('${t[0]}');closeModal()" style="background:${t[2]}">${t[1]}${DB.settings.theme==t[0]?' ✓':''}</button>`).join('')}</div><button class="btn btn2" onclick="closeModal()">✕ إغلاق</button>`;
   document.getElementById('modal').classList.add('open');
 }
@@ -397,8 +419,9 @@ function render(){
  ${filter.period=='custom'?`<label>من</label><input type="date" onchange="filter.from=this.value"><label>إلى</label><input type="date" onchange="filter.to=this.value">`:''}
  <button class="btn" onclick="showReport()">👁️ عرض الكشف</button><button class="btn btn2" onclick="renderFullLog()">📜 عرض سجل العمليات كامل</button><div id="preview"></div><div id="fullLog"></div></div>`}
  if(page=='accounts'){el.innerHTML=`<div class="card"><h2>🏦 الحسابات</h2>${DB.accounts.map(a=>`<div class="chip"><div><b>${a.name} - ${a.currency}</b><br><span class="small">${a.type} • الرصيد: ${fmt(balance(a.id))} • افتتاحي ${fmt(a.open)}</span></div><div><button onclick="editAcc('${a.id}')">✏️</button> <button onclick="delAcc('${a.id}')">🗑️</button></div></div>`).join('')}
- <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
- if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>🎨 اختر ثيم</label><select id="themeSelect" onchange="setTheme(this.value)"><option value="royal">ملكي ازرق ذهبي</option><option value="emerald">زمردي</option><option value="ruby">ياقوتي احمر</option><option value="ocean">محيط ازرق</option><option value="sunset">غروب برتقالي</option><option value="forest">غابة اخضر</option><option value="midnight">ليلي اسود</option><option value="gold">ذهبي فاخر</option><option value="violet">بنفسجي</option><option value="coffee">قهوة بني</option><option value="royalPurple">👑 ملكي بنفسجي</option><option value="royalTeal">👑 ملكي فيروزي</option><option value="royalBlack">👑 ملكي أسود ذهبي</option><option value="royalMaroon">👑 ملكي عنابي</option><option value="royalNavy">👑 ملكي كحلي</option><option value="royalChampagne">👑 ملكي شامبين</option></select>
+ <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: عبدالوهاب"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
+ if(page=='about'){el.innerHTML=`<div class="card" style="text-align:center"><div class="logo" style="margin:6px auto;width:90px;height:90px;overflow:hidden;padding:0"><img src="icon.png" style="width:100%;height:100%;object-fit:cover;display:block"></div><h2>حساباتي 👑</h2><p style="font-size:15px">إدارة أموالك بفخامة واحتراف</p><div><span class="aboutBadge">📴 يعمل بدون إنترنت</span><span class="aboutBadge">🔒 خصوصية كاملة</span><span class="aboutBadge">💾 نسخ احتياطي</span><span class="aboutBadge">🖨️ طباعة فورية</span><span class="aboutBadge">🎨 17 ثيم ملكي</span></div><hr><p style="font-size:14px;line-height:1.9">بياناتك محفوظة في جهازك فقط.<br>لا تُرسل لأي خادم، ولا تُشارك مع أحد.<br>صُمم بإتقان ليكون خفيفاً وسريعاً وسلساً.</p><div class="drawerBrand"><span class="brandName">الجرب</span><span class="brandPhone">• 784693794</span></div><p style="font-size:12px;opacity:.8">الإصدار الملكي v1.0 • © 2026 حساباتي</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
+ if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>🎨 اختر ثيم</label><select id="themeSelect" onchange="setTheme(this.value)"><option value="royal">ملكي ازرق ذهبي</option><option value="emerald">زمردي</option><option value="ruby">ياقوتي احمر</option><option value="ocean">محيط ازرق</option><option value="sunset">غروب برتقالي</option><option value="forest">غابة اخضر</option><option value="midnight">ليلي اسود</option><option value="gold">ذهبي فاخر</option><option value="violet">بنفسجي</option><option value="coffee">قهوة بني</option><option value="royalSilver">🤍 ملكي فضي</option><option value="royalPurple">👑 ملكي بنفسجي</option><option value="royalTeal">👑 ملكي فيروزي</option><option value="royalBlack">👑 ملكي أسود ذهبي</option><option value="royalMaroon">👑 ملكي عنابي</option><option value="royalNavy">👑 ملكي كحلي</option><option value="royalChampagne">👑 ملكي شامبين</option></select>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
  <button class="btn btn2" onclick="testBridge()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
