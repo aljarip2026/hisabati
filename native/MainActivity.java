@@ -1,3 +1,4 @@
+
 package com.aljarb.hisabati;
 
 import android.os.Bundle;
@@ -36,6 +37,19 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         installBridge();
+    }
+
+    // V7: زر رجوع الهاتف يقفل النوافذ/القوائم المفتوحة أولاً
+    // JS يدفع حالة (pushState) عند فتح أي نافذة/قائمة، فإذا كان للـ WebView سجل سابق
+    // نرجع فيه (فيقفل النافذة عبر popstate) ولا نخرج من التطبيق.
+    // وإذا لم يكن هناك سجل (لا نافذة مفتوحة) نتصرف طبيعياً ونخرج من التطبيق.
+    @Override
+    public void onBackPressed() {
+        try {
+            android.webkit.WebView wv = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (wv != null && wv.canGoBack()) { wv.goBack(); return; }
+        } catch (Exception ignored) {}
+        super.onBackPressed();
     }
 
     public class HisabatiBridge {
