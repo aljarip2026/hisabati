@@ -460,7 +460,7 @@ function pushOv(name){ if(ovStack[ovStack.length-1]==name) return; ovStack.push(
 function closeTopOv(){ let n=ovStack.pop(); if(n=='drawer') document.getElementById('drawer').classList.remove('open'); if(n=='modal') document.getElementById('modal').classList.remove('open'); }
 function consumeOv(name){ if(ovStack.length && ovStack[ovStack.length-1]==name){ ovStack.pop(); ovFromUI=true; try{history.back();}catch(e){} return true; } return false; }
 window.addEventListener('popstate', function(){ if(ovFromUI){ ovFromUI=false; return; } if(ovStack.length){ closeTopOv(); } });
-function openModal(){ pushOv('modal'); openModal(); }
+function openModal(){ pushOv('modal'); document.getElementById('modal').classList.add('open'); }
 function go(p){closeDrawer();showPage(p)}
 function openDrawer(){pushOv('drawer');document.getElementById('drawer').classList.add('open')} function closeDrawer(){ if(!document.getElementById('drawer').classList.contains('open')) return; if(!consumeOv('drawer')) document.getElementById('drawer').classList.remove('open'); else document.getElementById('drawer').classList.remove('open'); }
 function contact(){closeDrawer();document.getElementById('modalBox').innerHTML=`<h2>تواصل معنا - الجرب</h2><p style="font-size:22px;text-align:center">784693794</p><button class="btn" onclick="window.open('https://wa.me/967784693794')">💬 واتساب</button><button class="btn btn2" onclick="window.location.href='tel:+967784693794'">📞 اتصال</button><button class="btn btn2" onclick="closeModal()">إغلاق</button>`;openModal()}
