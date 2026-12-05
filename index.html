@@ -76,11 +76,33 @@ body[data-theme="gold"]{--bg:#2a1a00;--bg2:#713f12;--card:#854d0e;--gold:#fde047
 body[data-theme="violet"]{--bg:#2e1065;--bg2:#5b21b6;--card:#6d28d9;--gold:#ddd6fe;--gold2:#a78bfa;--text:#fff;--muted:#ede9fe}
 body[data-theme="coffee"]{--bg:#292016;--bg2:#57534e;--card:#78716c;--gold:#fef3c7;--gold2:#d6d3d1;--text:#fff;--muted:#e7e5e4}
 
+
+/* V16 ROYAL THEMES - ملكية إضافية */
+body[data-theme="royalPurple"]{--bg:#1a0b2e;--bg2:#3b1d6e;--card:#4c2a85;--gold:#ffd700;--gold2:#e9d5ff;--text:#fff;--muted:#e9d5ff}
+body[data-theme="royalTeal"]{--bg:#04202b;--bg2:#0b4a5a;--card:#0e5a6d;--gold:#ffd700;--gold2:#a7f3d0;--text:#fff;--muted:#ccfbf1}
+body[data-theme="royalBlack"]{--bg:#0a0a0a;--bg2:#1c1c1c;--card:#2a2a2a;--gold:#ffd700;--gold2:#fbbf24;--text:#fff;--muted:#e5e7eb}
+body[data-theme="royalMaroon"]{--bg:#2a0a12;--bg2:#5a1220;--card:#7a1a2e;--gold:#ffd700;--gold2:#fecaca;--text:#fff;--muted:#ffe4e6}
+body[data-theme="royalNavy"]{--bg:#050a1f;--bg2:#0a1a4a;--card:#12256e;--gold:#ffd700;--gold2:#bfdbfe;--text:#fff;--muted:#dbeafe}
+body[data-theme="royalChampagne"]{--bg:#2b2118;--bg2:#5a4632;--card:#6e573d;--gold:#f5e6b8;--gold2:#eab308;--text:#fff;--muted:#fef3c7}
+/* V16 LUXURY: أزرار أصغر + سلاسة */
+.btn{padding:10px 14px !important;font-size:15px !important;border-radius:12px !important}
+.seg button{padding:8px 10px !important;font-size:14px !important}
+nav button{padding:8px 2px !important;font-size:12px !important}
+.card{transition:transform .18s ease, box-shadow .18s ease}
+.card:active{transform:scale(.99)}
+a,button{transition:opacity .15s ease, background .15s ease}
+#app{animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.drawerFoot{margin-top:auto;padding:12px 4px 4px;border-top:1px solid var(--gold);text-align:center}
+.drawerFoot .goldSmall{font-size:12px;color:var(--gold);letter-spacing:.5px}
+.themeGrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themeGrid2 button{padding:10px 6px;font-size:13px;border-radius:12px;border:2px solid var(--gold);cursor:pointer;color:#fff}
+
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
 <div style="flex:1;text-align:center"><h1><img src="icon.png" alt="" style="width:38px;height:38px;border-radius:10px;vertical-align:middle;object-fit:cover" onerror="this.style.display='none'"> حساباتي</h1><div class="sub">إدارة أموالك بفخامة</div></div>
-<div class="logo" style="overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><button class="themeBtn" onclick="showPage('settings')">✨ ذهبي ▼</button></header>
+<div class="logo" style="overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><button class="themeBtn" onclick="openThemePopup()">✨ الثيم ▼</button></header>
 
 <main id="app"></main>
 
@@ -93,8 +115,12 @@ body[data-theme="coffee"]{--bg:#292016;--bg2:#57534e;--card:#78716c;--gold:#fef3
 </nav>
 
 <aside id="drawer"><div class="drawer">
-<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div>الجرب • 784693794</div><button class="btn" style="padding:10px">نسخة ملكية</button></div>
-<a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('add')">➕ إضافة حركة</a><a onclick="go('transfer')">🔄 تحويل بين الحسابات</a><a onclick="go('report')">📊 التقرير / كشف الحساب</a><a onclick="go('accounts')">🏦 الحسابات</a><a onclick="go('settings')">⚙️ الإعدادات والثيمات</a><a onclick="contact()">📞 تواصل معنا</a><a onclick="go('about')">ℹ️ حول التطبيق</a><a onclick="closeDrawer()">✕ إغلاق</a>
+<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div>الجرب • 784693794</div></div>
+<a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('add')">➕ إضافة حركة</a><a onclick="go('transfer')">🔄 تحويل بين الحسابات</a><a onclick="go('report')">📊 التقرير / كشف الحساب</a><a onclick="go('accounts')">🏦 الحسابات</a><a onclick="go('settings')">⚙️ الإعدادات والثيمات</a><a onclick="contact()">📞 تواصل معنا</a><a onclick="go('about')">ℹ️ حول التطبيق</a>
+<a onclick="closeDrawer();exportBackupV2()">📤 تصدير بيانات</a>
+<a onclick="closeDrawer();openRestoreBox()">📥 استيراد بيانات</a>
+<a onclick="closeDrawer()">✕ إغلاق</a>
+<div class="drawerFoot"><div class="goldSmall">✨ الجرب • 784693794 ✨</div></div>
 </div></aside>
 
 <div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
@@ -109,7 +135,7 @@ function reportHTML(){
   let list=filteredTx(),totD=0,totC=0,bal=0;
   let rows=list.map(t=>{let d=t.type=='صرف'?+t.amount:0,c=t.type=='قبض'?+t.amount:0;totD+=d;totC+=c;bal+=c-d;return `<tr><td>${t.date}</td><td>${t.note||''} - ${accName(t.accountId)}</td><td>${d?fmt(d):''}</td><td>${c?fmt(c):''}</td><td>${fmt(bal)}</td></tr>`}).join('');
   let net=totC-totD;
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><h1>👑 كشف حساب - حساباتي</h1><p style="text-align:center">الجرب • 784693794 • عدد العمليات: ${list.length}</p><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-size:11px;color:#888;text-align:left">الجرب • 784693794<br><span style="font-size:10px">حساباتي - إدارة أموالك بفخامة</span></div><div style="text-align:center;flex:1"><h1 style="margin:4px 0">كشف حساب</h1><p style="margin:2px 0;font-size:13px">حساباتي • عدد العمليات: ${list.length}</p><p style="margin:2px 0;font-size:12px;color:#444">الفلاتر: التاريخ: ${filter.period=='all'?'الكل':filter.period} • العملة: ${filter.currency=='all'?'الكل':filter.currency} • الحساب: ${filter.account=='all'?'الكل':accName(filter.account)}</p></div><div style="width:90px"></div></div><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
 
 function testBridge(){
@@ -234,6 +260,38 @@ function openTxMenu(id){
   else if(choice=='2') delTxV2(id);
 }
 
+
+// V16: قائمة الثيمات الملكية من زر الهيدر
+function openThemePopup(){
+  let themes=[['royal','👑 ملكي أزرق ذهبي','#020a4a'],['gold','✨ ذهبي فاخر','#854d0e'],['royalPurple','👑 ملكي بنفسجي','#3b1d6e'],['royalTeal','👑 ملكي فيروزي','#0b4a5a'],['royalBlack','👑 ملكي أسود ذهبي','#1c1c1c'],['royalMaroon','👑 ملكي عنابي','#5a1220'],['royalNavy','👑 ملكي كحلي','#0a1a4a'],['royalChampagne','👑 ملكي شامبين','#5a4632'],['emerald','💚 زمردي','#065f46'],['ruby','❤️ ياقوتي','#7f1d2e'],['ocean','🌊 محيط','#075985'],['sunset','🌇 غروب','#9a3412'],['forest','🌲 غابة','#365314'],['midnight','🌑 ليلي','#1e1e1e'],['violet','💜 بنفسجي','#5b21b6'],['coffee','☕ قهوة','#57534e']];
+  document.getElementById('modalBox').innerHTML = `<h2>👑 الثيمات الملكية الراقية</h2><p class="small">اختر ثيماً - يتغير التطبيق فوراً</p><div class="themeGrid2">${themes.map(t=>`<button onclick="setTheme('${t[0]}');closeModal()" style="background:${t[2]}">${t[1]}${DB.settings.theme==t[0]?' ✓':''}</button>`).join('')}</div><button class="btn btn2" onclick="closeModal()">✕ إغلاق</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+// V16: تعديل الحساب بنافذة (اسم + نوع + عملة + رصيد افتتاحي)
+function openAccForm(id){
+  let a=DB.accounts.find(x=>x.id==id); if(!a) return;
+  document.getElementById('modalBox').innerHTML = `<h2>✏️ تعديل الحساب</h2><label>اسم الحساب</label><input id="eAccName" value="${(a.name||'').replace(/"/g,'') }"><label>نوع الحساب</label><select id="eAccType"><option>صندوق</option><option>شخص</option><option>بنك</option><option>أخرى</option></select><label>العملة</label><select id="eAccCur"><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select><label>الرصيد الافتتاحي</label><input id="eAccOpen" type="number" value="${a.open||0}"><div style="display:flex;gap:8px"><button class="btn" onclick="saveAccEdit('${a.id}')">💾 حفظ</button><button class="btn btn2" onclick="closeModal()">✕ إلغاء</button></div>`;
+  document.getElementById('eAccType').value=a.type||'صندوق';
+  document.getElementById('eAccCur').value=a.currency||'YER';
+  document.getElementById('modal').classList.add('open');
+}
+function saveAccEdit(id){
+  let a=DB.accounts.find(x=>x.id==id); if(!a) return;
+  a.name=document.getElementById('eAccName').value||a.name;
+  a.type=document.getElementById('eAccType').value;
+  a.currency=document.getElementById('eAccCur').value;
+  a.open=+document.getElementById('eAccOpen').value||0;
+  save(); closeModal(); alert('تم تعديل الحساب ✅'); render();
+}
+// V16: سجل العمليات الكامل من أول عملية لآخر عملية
+function renderFullLog(){
+  let list=[...DB.tx].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.id.localeCompare(b.id));
+  let bal=0;
+  let rows=list.map(t=>{let d=t.type=='صرف'?+t.amount:0,c=t.type=='قبض'?+t.amount:0;bal+=c-d;return `<tr><td>${t.date||''}</td><td>${t.note||''}<br><small>${accName(t.accountId)} • ${t.type}</small></td><td>${d?fmt(d):''}</td><td>${c?fmt(c):''}</td><td>${fmt(bal)}</td><td><button onclick="openEditForm('${t.id}')">✏️</button> <button onclick="delTxV2('${t.id}')">🗑️</button></td></tr>`}).join('');
+  let el=document.getElementById('fullLog');
+  if(el) el.innerHTML = `<h3>📜 سجل العمليات الكامل (${list.length} عملية - من الأولى للأخيرة)</h3><div style="overflow-x:auto"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th><th>إجراء</th></tr>${rows||'<tr><td colspan=6>لا توجد عمليات</td></tr>'}</table></div>`;
+}
+
 // V15: نافذة تعديل العملية - النوع + المبلغ + الحساب + البيان + التاريخ + العملة
 let _editId=null, _editType='قبض';
 function openEditForm(id){
@@ -313,12 +371,12 @@ function render(){
  <label>العملة</label><select onchange="filter.currency=this.value"><option value="all">كل العملات</option><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select>
  <label>الفترة</label><select onchange="filter.period=this.value;render()"><option value="day" ${filter.period=='day'?'selected':''}>اليوم</option><option value="month" ${filter.period=='month'?'selected':''}>الشهر</option><option value="year" ${filter.period=='year'?'selected':''}>السنة</option><option value="custom" ${filter.period=='custom'?'selected':''}>مخصص من - إلى</option></select>
  ${filter.period=='custom'?`<label>من</label><input type="date" onchange="filter.from=this.value"><label>إلى</label><input type="date" onchange="filter.to=this.value">`:''}
- <button class="btn" onclick="showReport()">👁️ عرض الكشف</button><div id="preview"></div></div>`}
+ <button class="btn" onclick="showReport()">👁️ عرض الكشف</button><button class="btn btn2" onclick="renderFullLog()">📜 عرض سجل العمليات كامل</button><div id="preview"></div><div id="fullLog"></div></div>`}
  if(page=='accounts'){el.innerHTML=`<div class="card"><h2>🏦 الحسابات</h2>${DB.accounts.map(a=>`<div class="chip"><div><b>${a.name} - ${a.currency}</b><br><span class="small">${a.type} • الرصيد: ${fmt(balance(a.id))} • افتتاحي ${fmt(a.open)}</span></div><div><button onclick="editAcc('${a.id}')">✏️</button> <button onclick="delAcc('${a.id}')">🗑️</button></div></div>`).join('')}
  <h3>إضافة حساب</h3><label>اسم الحساب</label><input id="aName" placeholder="مثال: علي"><label>النوع</label><select id="aType"><option>صندوق</option><option>عميل</option><option>مورد</option><option>بنك</option><option>مصروف</option></select><label>العملة</label><select id="aCur"><option>YER</option><option>SAR</option><option>USD</option></select><label>رصيد افتتاحي</label><input id="aOpen" type="number" placeholder="0"><button class="btn" onclick="addAcc()">➕ إضافة حساب</button></div>`}
- if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>🎨 اختر ثيم</label><select id="themeSelect" onchange="setTheme(this.value)"><option value="royal">ملكي ازرق ذهبي</option><option value="emerald">زمردي</option><option value="ruby">ياقوتي احمر</option><option value="ocean">محيط ازرق</option><option value="sunset">غروب برتقالي</option><option value="forest">غابة اخضر</option><option value="midnight">ليلي اسود</option><option value="gold">ذهبي فاخر</option><option value="violet">بنفسجي</option><option value="coffee">قهوة بني</option></select>
+ if(page=='settings'){el.innerHTML=`<div class="card"><h2>⚙️ الإعدادات والثيمات</h2><label>🎨 اختر ثيم</label><select id="themeSelect" onchange="setTheme(this.value)"><option value="royal">ملكي ازرق ذهبي</option><option value="emerald">زمردي</option><option value="ruby">ياقوتي احمر</option><option value="ocean">محيط ازرق</option><option value="sunset">غروب برتقالي</option><option value="forest">غابة اخضر</option><option value="midnight">ليلي اسود</option><option value="gold">ذهبي فاخر</option><option value="violet">بنفسجي</option><option value="coffee">قهوة بني</option><option value="royalPurple">👑 ملكي بنفسجي</option><option value="royalTeal">👑 ملكي فيروزي</option><option value="royalBlack">👑 ملكي أسود ذهبي</option><option value="royalMaroon">👑 ملكي عنابي</option><option value="royalNavy">👑 ملكي كحلي</option><option value="royalChampagne">👑 ملكي شامبين</option></select>
  <label>🔒 قفل النمط</label><div class="seg"><button class="${!DB.settings.lock?'active':''}" onclick="DB.settings.lock=false;save();render()">إيقاف</button><button class="${DB.settings.lock?'active':''}" onclick="setupPattern()">تفعيل / تغيير النمط</button></div>
- <button class="btn btn2" onclick="testBridge()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"><button class="btn btn2" onclick="printReport()">🖨️ طباعة</button></div>
+ <button class="btn btn2" onclick="testBridge()">🔍 فحص الإضافات المثبتة (هل Filesystem + Share موجودة؟)</button><button class="btn" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button><button class="btn btn2" onclick="openRestoreBox()">♻️ استعادة نسخة</button><input type="file" id="fileIn" hidden onchange="importBackup(event)"></div>
  <div class="card" style="margin-top:14px"><h2>ℹ️ حول التطبيق</h2><p>حساباتي - الجرب - 784693794<br>نسخة ملكية v1.0 - يعمل بدون إنترنت ويحفظ بياناتك في جهازك.</p><button class="btn" onclick="contact()">📞 تواصل معنا</button></div>`}
 }
 function renderReportPreview(){}
@@ -332,8 +390,8 @@ function savePDFOLD(){window.print();alert('اختر من نافذة الطبا�
 function addTx(){let amt=+document.getElementById('amt').value;if(!amt)return alert('ادخل المبلغ');DB.tx.push({id:Date.now()+'' ,type:txType,amount:amt,currency:document.getElementById('cur').value,date:document.getElementById('dt').value,accountId:document.getElementById('acc').value,note:document.getElementById('note').value});save();alert('تم الحفظ ✅');showPage('home')}
 function doTransfer(){let f=String(document.getElementById('fromAcc').value).trim(),t=String(document.getElementById('toAcc').value).trim(),amt=+document.getElementById('tAmt').value;if(!f||!t) return alert('اختر الحسابين'); if(f===t){ alert('الخطأ كان: الحسابان نفس المعرف - سأبدل الحساب الثاني تلقائيا لثاني حساب في القائمة'); let sel=document.getElementById('toAcc'); for(let o of sel.options){ if(String(o.value).trim()!==f){ sel.value=o.value; t=String(o.value).trim(); break; } } if(f===t) return alert('لازم يكون عندك حسابين مختلفين - أضف حساب ثاني من تبويب الحسابات'); }if(!amt)return alert('ادخل المبلغ');let d=document.getElementById('tDate').value,cur=document.getElementById('tCur').value,note=document.getElementById('tNote').value;let _tid='tr_'+Date.now(); DB.tx.push({id:Date.now()+'a',transferId:_tid,type:'صرف',amount:amt,currency:cur,date:d,accountId:f,note:note+' → '+accName(t)});DB.tx.push({id:Date.now()+'b',transferId:_tid,type:'قبض',amount:amt,currency:cur,date:d,accountId:t,note:note+' ← '+accName(f)});save();alert('تم التحويل ✅');showPage('home')}
 function addAcc(){let n=document.getElementById('aName').value.trim();if(!n)return alert('ادخل اسم الحساب');DB.accounts.push({id:Date.now()+'',name:n,type:document.getElementById('aType').value,currency:document.getElementById('aCur').value,open:+document.getElementById('aOpen').value||0});save();render()}
-function editAcc(id){let a=DB.accounts.find(x=>x.id==id);let n=prompt('اسم الحساب',a.name);if(n){a.name=n;save();render()}}
-function delAcc(id){if(confirm('حذف الحساب؟')){DB.accounts=DB.accounts.filter(x=>x.id!=id);save();render()}}
+function editAcc(id){ openAccForm(id); }
+function delAcc(id){ if(DB.tx.some(t=>t.accountId==id)) return alert('⚠️ هذا الحساب فيه عمليات - احذف أو انقل عملياته أولاً'); if(confirm('حذف الحساب؟')){DB.accounts=DB.accounts.filter(x=>x.id!=id);save();render();} }
 function delTx(id){if(confirm('حذف الحركة؟')){DB.tx=DB.tx.filter(x=>x.id!=id);save();render()}}
 function setTheme(t){let map={purple:'violet',rose:'ruby',teal:'ocean',black:'midnight'}; t=map[t]||t; DB.settings.theme=t; document.body.dataset.theme=t; save(); let s=document.getElementById('themeSelect'); if(s) s.value=t; render();}
 function exportBackup(){ return exportBackupV2(); }
