@@ -98,6 +98,30 @@ a,button{transition:opacity .15s ease, background .15s ease}
 .themeGrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .themeGrid2 button{padding:10px 6px;font-size:13px;border-radius:12px;border:2px solid var(--gold);cursor:pointer;color:#fff}
 
+
+/* V17 POLISH - عصري حديث */
+/* القائمة الجانبية: أزرار في الوسط وليست على الحافة + إغلاق صغير أنيق في الوسط */
+.drawer a{display:block;margin:5px 22px !important;padding:11px 10px !important;text-align:center;border-radius:14px;border:1px solid rgba(255,215,0,.25)}
+.drawer a:active{transform:scale(.97)}
+.drawerClose{width:130px !important;margin:12px auto !important;padding:8px 10px !important;font-size:13px !important;opacity:.85}
+/* القائمة الرئيسية شبه شفافة */
+.card{background:color-mix(in srgb, var(--card) 84%, transparent) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+nav{background:color-mix(in srgb, var(--bg) 82%, transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+header{background:color-mix(in srgb, var(--bg) 88%, transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* العمليات / السجلات أصغر وأنيقة وسلسة */
+.chip{padding:8px 10px !important;font-size:13px !important;border-radius:14px !important;margin:6px 0 !important;transition:transform .15s ease, box-shadow .15s ease}
+.chip:active{transform:scale(.985)}
+.chip b{font-size:15px !important}
+.chip small{font-size:11px !important;opacity:.85}
+.chip button{padding:6px 8px !important;font-size:12px !important;border-radius:10px !important}
+table td{padding:6px 5px !important;font-size:12.5px !important}
+table th{padding:7px 5px !important;font-size:12.5px !important}
+table button{padding:5px 7px !important;font-size:11px !important;border-radius:8px !important}
+/* اسم الجرب في أعلى القائمة الجانبية: ذهبي بخط مزخرف أنيق */
+.drawerBrand{color:var(--gold);text-align:center;line-height:1.4}
+.drawerBrand .brandName{font-family:'Amiri','Traditional Arabic','Segoe UI',serif;font-size:30px;font-weight:700;color:var(--gold);text-shadow:0 0 14px rgba(255,215,0,.55),0 2px 0 rgba(0,0,0,.3);letter-spacing:1px}
+.drawerBrand .brandPhone{font-size:13px;color:var(--gold);opacity:.9;letter-spacing:1px}
+
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
@@ -115,11 +139,11 @@ a,button{transition:opacity .15s ease, background .15s ease}
 </nav>
 
 <aside id="drawer"><div class="drawer">
-<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div>الجرب • 784693794</div></div>
+<div style="text-align:center"><div class="logo" style="margin:auto;width:84px;height:84px;font-size:38px;overflow:hidden;padding:0"><img src="icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'"></div><h2 style="text-align:center">حساباتي</h2><div class="drawerBrand"><span class="brandName">الجرب</span><br><span class="brandPhone">784693794</span></div></div>
 <a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('add')">➕ إضافة حركة</a><a onclick="go('transfer')">🔄 تحويل بين الحسابات</a><a onclick="go('report')">📊 التقرير / كشف الحساب</a><a onclick="go('accounts')">🏦 الحسابات</a><a onclick="go('settings')">⚙️ الإعدادات والثيمات</a><a onclick="contact()">📞 تواصل معنا</a><a onclick="go('about')">ℹ️ حول التطبيق</a>
 <a onclick="closeDrawer();exportBackupV2()">📤 تصدير بيانات</a>
 <a onclick="closeDrawer();openRestoreBox()">📥 استيراد بيانات</a>
-<a onclick="closeDrawer()">✕ إغلاق</a>
+<a class="drawerClose" onclick="closeDrawer()">✕ إغلاق</a>
 <div class="drawerFoot"><div class="goldSmall">✨ الجرب • 784693794 ✨</div></div>
 </div></aside>
 
@@ -135,7 +159,7 @@ function reportHTML(){
   let list=filteredTx(),totD=0,totC=0,bal=0;
   let rows=list.map(t=>{let d=t.type=='صرف'?+t.amount:0,c=t.type=='قبض'?+t.amount:0;totD+=d;totC+=c;bal+=c-d;return `<tr><td>${t.date}</td><td>${t.note||''} - ${accName(t.accountId)}</td><td>${d?fmt(d):''}</td><td>${c?fmt(c):''}</td><td>${fmt(bal)}</td></tr>`}).join('');
   let net=totC-totD;
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-size:11px;color:#888;text-align:left">الجرب • 784693794<br><span style="font-size:10px">حساباتي - إدارة أموالك بفخامة</span></div><div style="text-align:center;flex:1"><h1 style="margin:4px 0">كشف حساب</h1><p style="margin:2px 0;font-size:13px">حساباتي • عدد العمليات: ${list.length}</p><p style="margin:2px 0;font-size:12px;color:#444">الفلاتر: التاريخ: ${filter.period=='all'?'الكل':filter.period} • العملة: ${filter.currency=='all'?'الكل':filter.currency} • الحساب: ${filter.account=='all'?'الكل':accName(filter.account)}</p></div><div style="width:90px"></div></div><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th{background:#020a4a;color:#ffd700;padding:8px}td{padding:8px;border:1px solid #ccc;text-align:center}h1{text-align:center}</style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head><body><div style="text-align:center"><h1 style="margin:4px 0">كشف حساب</h1><p style="margin:2px 0;font-size:13px">حساباتي • عدد العمليات: ${list.length}</p><p style="margin:2px 0;font-size:12px;color:#444">الفلاتر: التاريخ: ${filter.period=='all'?'الكل':filter.period} • العملة: ${filter.currency=='all'?'الكل':filter.currency} • الحساب: ${filter.account=='all'?'الكل':accName(filter.account)}</p></div><div style="display:flex;gap:6px;align-items:stretch"><div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:12px;letter-spacing:2px;color:#020a4a;background:#fff7cc;border:1px solid #c9a227;border-radius:10px;padding:10px 5px;font-weight:bold">الجرب • 784693794 • حساباتي</div><div style="flex:1"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد عمليات</td></tr>'}<tr><td colspan=2><b>الإجمالي</b></td><td><b>${fmt(totD)}</b></td><td><b>${fmt(totC)}</b></td><td><b>${fmt(bal)}</b></td></tr><tr><td colspan=2><b>صافي الرصيد</b></td><td colspan=3><b>${fmt(Math.abs(net))} ${net>=0?'دائن':'مدين'}</b></td></tr></table></div></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
 }
 
 function testBridge(){
