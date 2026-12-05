@@ -179,6 +179,22 @@ input,select{padding:9px 10px !important;border-radius:10px !important;font-size
 .chip:active,.txCard:active{transform:scale(.985)}
 .drawer a:active{transform:scale(.98)}
 
+
+/* V21: إصلاح التوسيط بمحدد أقوى من .drawer a + زر إغلاق كبطاقة + تكنولوجي أكثر */
+/* تصدير/استيراد: في الوسط فعلاً (محدد أقوى يغلب .drawer a) */
+.drawer a.drawerDataExport,.drawer a.drawerDataImport{width:fit-content !important;min-width:170px;max-width:230px;margin:7px auto !important;padding:8px 16px !important;font-size:13px !important;border-radius:12px !important;text-align:center !important;display:block !important}
+/* إغلاق: مربع أصغر لكن كلمة "إغلاق" أكبر - يبدو كزر/بطاقة */
+.drawer a.drawerClose{width:fit-content !important;min-width:130px;max-width:190px;margin:10px auto !important;padding:9px 24px !important;font-size:15px !important;font-weight:700 !important;border-radius:14px !important;text-align:center !important;display:block !important;box-shadow:0 6px 16px rgba(0,0,0,.4) !important;letter-spacing:1px}
+/* لمسة تكنولوجية: شبكة نقاط خفيفة على الخلفية + توهج */
+body{background-image:linear-gradient(160deg,var(--bg),var(--bg2)),radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px) !important;background-size:auto,22px 22px !important}
+header h1{background:linear-gradient(90deg,#fff,var(--gold)) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;letter-spacing:.5px}
+.card h2{background:linear-gradient(90deg,var(--text),var(--gold)) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important}
+.card{position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;top:0;left:0;width:40px;height:3px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:2px}
+.btn{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 12px color-mix(in srgb,var(--gold) 35%, transparent) !important}
+.txCard{border:1px solid rgba(255,255,255,.12) !important}
+.txCard:active{box-shadow:0 0 14px color-mix(in srgb,var(--gold) 40%, transparent) !important}
+
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
@@ -333,14 +349,17 @@ function restoreFromText(){
   try{ let t=document.getElementById('restoreText').value.trim(); if(!t) return alert('الصق النص أولاً'); DB=JSON.parse(t); save(); closeModal(); alert('✅ تمت الاستعادة من النص'); render(); }
   catch(e){ alert('النص غير صالح - تأكد أنك نسخت كل النص'); }
 }
-let pressT=null;
+let _lastTap=0,_lastTapId='';
+function txTap(id){
+  let now=Date.now();
+  if(now-_lastTap<400 && _lastTapId==id){ toggleTxActions(id); _lastTap=0; }
+  else { _lastTap=now; _lastTapId=id; }
+}
 function toggleTxActions(id){
   document.querySelectorAll('.txActions').forEach(e=>{if(e.dataset.tx!=id) e.style.display='none'});
   let el=document.querySelector('.txActions[data-tx="'+id+'"]');
   if(el) el.style.display = el.style.display=='flex' ? 'none' : 'flex';
 }
-function txPressStart(e,id){ pressT=setTimeout(()=>toggleTxActions(id), 500); }
-function txPressEnd(){ if(pressT){clearTimeout(pressT); pressT=null;} }
 function openTxMenu(id){ toggleTxActions(id); }
 
 
@@ -444,7 +463,7 @@ function render(){
  if(page=='home'){let totalIn=0,totalOut=0;DB.tx.forEach(t=>t.type=='قبض'?totalIn+=+t.amount:totalOut+=+t.amount);
   el.innerHTML=`<div class="card"><h2>🏠 لوحة التحكم</h2><div class="stat"><div><b>${fmt(totalIn)}</b><br>إجمالي القبض</div><div><b>${fmt(totalOut)}</b><br>إجمالي الصرف</div><div><b>${fmt(totalIn-totalOut)}</b><br>الصافي</div></div>
   <button class="btn" onclick="showPage('add')">➕ إضافة حركة جديدة</button><button class="btn btn2" onclick="showPage('transfer')">🔄 تحويل بين الحسابات</button><button class="btn btn2" onclick="showPage('report')">📊 عرض كشف الحساب</button>
-  <h3>آخر الحركات</h3><p class="small">اضغط مطولاً على أي عملية لتعديلها أو حذفها ✏️🗑️</p>${DB.tx.slice(-6).reverse().map(t=>`<div class="chip txCard" data-tx="${t.id}" oncontextmenu="toggleTxActions('${t.id}');return false" ontouchstart="txPressStart(event,'${t.id}')" ontouchend="txPressEnd()" ontouchmove="txPressEnd()"><div><b>${t.type} ${fmt(t.amount)} ${t.currency}</b><br><span class="small">${t.note||''} • ${accName(t.accountId)} • ${t.date}</span></div><div class="txActions" data-tx="${t.id}" style="display:none;flex-direction:column;gap:4px"><button style="padding:4px 8px;border:1px solid #ffd700;border-radius:8px;background:#020a4a;color:#fff;cursor:pointer;font-size:11px" onclick="event.stopPropagation();openEditForm('${t.id}')">✏️ تعديل</button><button style="padding:4px 8px;border:1px solid #ff5a5a;border-radius:8px;background:#5a0a0a;color:#fff;cursor:pointer;font-size:11px" onclick="event.stopPropagation();delTxV2('${t.id}')">🗑️ حذف</button></div></div>`).join('')||'<p>لا توجد حركات بعد</p>'}</div>`}
+  <h3>آخر الحركات</h3><p class="small">اضغط مرتين على أي عملية لتعديلها أو حذفها ✏️🗑️</p>${DB.tx.slice(-6).reverse().map(t=>`<div class="chip txCard" data-tx="${t.id}" onclick="txTap('${t.id}')" ondblclick="toggleTxActions('${t.id}')"><div><b>${t.type} ${fmt(t.amount)} ${t.currency}</b><br><span class="small">${t.note||''} • ${accName(t.accountId)} • ${t.date}</span></div><div class="txActions" data-tx="${t.id}" style="display:none;flex-direction:column;gap:4px"><button style="padding:4px 8px;border:1px solid #ffd700;border-radius:8px;background:#020a4a;color:#fff;cursor:pointer;font-size:11px" onclick="event.stopPropagation();openEditForm('${t.id}')">✏️ تعديل</button><button style="padding:4px 8px;border:1px solid #ff5a5a;border-radius:8px;background:#5a0a0a;color:#fff;cursor:pointer;font-size:11px" onclick="event.stopPropagation();delTxV2('${t.id}')">🗑️ حذف</button></div></div>`).join('')||'<p>لا توجد حركات بعد</p>'}</div>`}
  if(page=='add'){el.innerHTML=`<div class="card"><h2>➕ إضافة حركة جديدة</h2><div class="seg"><button class="${txType=='قبض'?'active':''}" onclick="txType='قبض';render()">⬆️ قبض</button><button class="${txType=='صرف'?'active':''}" onclick="txType='صرف';render()">⬇️ صرف</button></div>
  <label>المبلغ</label><input id="amt" type="number" placeholder="مثال : 50000"><label>العملة</label><select id="cur"><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select>
  <label>التاريخ</label><input id="dt" type="date" value="${new Date().toISOString().slice(0,10)}"><label>الحساب</label><select id="acc">${DB.accounts.map(a=>`<option value="${a.id}">${a.name} (${a.currency})</option>`).join('')}</select>
