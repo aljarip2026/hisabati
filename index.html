@@ -149,6 +149,36 @@ body{background:linear-gradient(160deg,var(--bg),var(--bg2)) !important}
 .drawerBrand .brandName{font-size:15px !important;text-shadow:0 0 8px rgba(255,215,0,.5) !important}
 .drawerBrand .brandPhone{font-size:15px !important}
 
+
+/* V20 - حديث حضاري تكنولوجي: أصغر + أخف + زجاجي أكثر */
+/* القائمة الجانبية: تصدير/استيراد/إغلاق = أزرار صغيرة في الوسط */
+.drawerDataExport,.drawerDataImport{width:fit-content !important;min-width:160px;max-width:220px;margin:6px auto !important;padding:7px 14px !important;font-size:13px !important;border-radius:12px !important}
+.drawerClose{width:fit-content !important;min-width:120px;max-width:180px;margin:8px auto !important;padding:6px 14px !important;font-size:12px !important;border-radius:12px !important}
+/* القائمة الجانبية زجاجية */
+.drawer{background:color-mix(in srgb, var(--bg) 82%, transparent) !important;backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important}
+/* الهيدر والشريط السفلي زجاجيان */
+header{background:color-mix(in srgb, var(--bg) 72%, transparent) !important;backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;padding:8px 10px !important}
+nav{background:color-mix(in srgb, var(--bg) 78%, transparent) !important;backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important}
+nav button{padding:5px 2px !important;font-size:11px !important}
+/* البطاقات والمربعات أصغر + أخف + زجاجية أكثر */
+.card{padding:12px !important;border-radius:18px !important;background:color-mix(in srgb, var(--card) 55%, transparent) !important;backdrop-filter:blur(14px) !important;-webkit-backdrop-filter:blur(14px) !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:0 6px 18px rgba(0,0,0,.22) !important}
+.card h2{font-size:17px !important;margin:2px 0 10px !important}
+.card h3{font-size:15px !important;margin:10px 0 6px !important}
+/* بطايق الحركات أصغر */
+.txCard{padding:6px 8px !important;font-size:12px !important;border-radius:12px !important;margin:4px 0 !important;background:color-mix(in srgb, var(--bg2) 60%, transparent) !important;backdrop-filter:blur(8px) !important}
+.txCard b{font-size:13px}
+.chip{padding:6px 8px !important;font-size:12px !important;border-radius:12px !important;margin:4px 0 !important;background:color-mix(in srgb, var(--bg2) 60%, transparent) !important}
+/* الحقول والأزرار أصغر وأنعم */
+input,select{padding:9px 10px !important;border-radius:10px !important;font-size:14px !important}
+.btn{padding:9px 12px !important;border-radius:12px !important;font-size:15px !important}
+.seg button{padding:7px 6px !important;font-size:13px !important}
+.modalBox{background:color-mix(in srgb, var(--bg) 88%, transparent) !important;backdrop-filter:blur(14px) !important;-webkit-backdrop-filter:blur(14px) !important;border-radius:18px !important;padding:12px !important}
+/* سلاسة وخفة */
+*{transition:background .25s ease, transform .15s ease, box-shadow .2s ease}
+.btn:active{transform:scale(.97)}
+.chip:active,.txCard:active{transform:scale(.985)}
+.drawer a:active{transform:scale(.98)}
+
 </style><style>@media print{ body *{visibility:hidden !important} #printLayer, #printLayer *{visibility:visible !important} #printLayer{position:absolute !important;inset:0 !important} #printLayer button{display:none !important} }</style></head>
 <body data-theme="royal">
 <header><button class="menuBtn" onclick="openDrawer()">☰</button>
@@ -303,13 +333,15 @@ function restoreFromText(){
   try{ let t=document.getElementById('restoreText').value.trim(); if(!t) return alert('الصق النص أولاً'); DB=JSON.parse(t); save(); closeModal(); alert('✅ تمت الاستعادة من النص'); render(); }
   catch(e){ alert('النص غير صالح - تأكد أنك نسخت كل النص'); }
 }
-function openTxMenu(id){
-  let t=DB.tx.find(x=>x.id==id); if(!t) return;
-  let isTransfer = t.transferId ? true : false;
-  let choice=prompt('العملية: '+(t.note||'')+' - '+fmt(t.amount)+' '+t.currency+'\\n\\nاكتب: 1 = تعديل  |  2 = حذف'+(isTransfer?' (سيتم تعديل/حذف الطرفين معا)':''), '1');
-  if(choice=='1') editTx(id);
-  else if(choice=='2') delTxV2(id);
+let pressT=null;
+function toggleTxActions(id){
+  document.querySelectorAll('.txActions').forEach(e=>{if(e.dataset.tx!=id) e.style.display='none'});
+  let el=document.querySelector('.txActions[data-tx="'+id+'"]');
+  if(el) el.style.display = el.style.display=='flex' ? 'none' : 'flex';
 }
+function txPressStart(e,id){ pressT=setTimeout(()=>toggleTxActions(id), 500); }
+function txPressEnd(){ if(pressT){clearTimeout(pressT); pressT=null;} }
+function openTxMenu(id){ toggleTxActions(id); }
 
 
 // V16: قائمة الثيمات الملكية من زر الهيدر
@@ -412,7 +444,7 @@ function render(){
  if(page=='home'){let totalIn=0,totalOut=0;DB.tx.forEach(t=>t.type=='قبض'?totalIn+=+t.amount:totalOut+=+t.amount);
   el.innerHTML=`<div class="card"><h2>🏠 لوحة التحكم</h2><div class="stat"><div><b>${fmt(totalIn)}</b><br>إجمالي القبض</div><div><b>${fmt(totalOut)}</b><br>إجمالي الصرف</div><div><b>${fmt(totalIn-totalOut)}</b><br>الصافي</div></div>
   <button class="btn" onclick="showPage('add')">➕ إضافة حركة جديدة</button><button class="btn btn2" onclick="showPage('transfer')">🔄 تحويل بين الحسابات</button><button class="btn btn2" onclick="showPage('report')">📊 عرض كشف الحساب</button>
-  <h3>آخر الحركات</h3><p class="small">اضغط مطولاً على أي عملية لتعديلها أو حذفها ✏️🗑️</p>${DB.tx.slice(-6).reverse().map(t=>`<div class="chip" data-tx="${t.id}" oncontextmenu="openTxMenu('${t.id}');return false"><div><b>${t.type} ${fmt(t.amount)} ${t.currency}</b><br><span class="small">${t.note||''} • ${accName(t.accountId)} • ${t.date}</span></div><div style="display:flex;flex-direction:column;gap:6px"><button style="padding:7px 10px;border:2px solid #ffd700;border-radius:10px;background:#020a4a;color:#fff;cursor:pointer" onclick="event.stopPropagation();openEditForm('${t.id}')">✏️ تعديل</button><button style="padding:7px 10px;border:2px solid #ff5a5a;border-radius:10px;background:#5a0a0a;color:#fff;cursor:pointer" onclick="event.stopPropagation();delTxV2('${t.id}')">🗑️ حذف</button></div></div>`).join('')||'<p>لا توجد حركات بعد</p>'}</div>`}
+  <h3>آخر الحركات</h3><p class="small">اضغط مطولاً على أي عملية لتعديلها أو حذفها ✏️🗑️</p>${DB.tx.slice(-6).reverse().map(t=>`<div class="chip txCard" data-tx="${t.id}" oncontextmenu="toggleTxActions('${t.id}');return false" ontouchstart="txPressStart(event,'${t.id}')" ontouchend="txPressEnd()" ontouchmove="txPressEnd()"><div><b>${t.type} ${fmt(t.amount)} ${t.currency}</b><br><span class="small">${t.note||''} • ${accName(t.accountId)} • ${t.date}</span></div><div class="txActions" data-tx="${t.id}" style="display:none;flex-direction:column;gap:4px"><button style="padding:4px 8px;border:1px solid #ffd700;border-radius:8px;background:#020a4a;color:#fff;cursor:pointer;font-size:11px" onclick="event.stopPropagation();openEditForm('${t.id}')">✏️ تعديل</button><button style="padding:4px 8px;border:1px solid #ff5a5a;border-radius:8px;background:#5a0a0a;color:#fff;cursor:pointer;font-size:11px" onclick="event.stopPropagation();delTxV2('${t.id}')">🗑️ حذف</button></div></div>`).join('')||'<p>لا توجد حركات بعد</p>'}</div>`}
  if(page=='add'){el.innerHTML=`<div class="card"><h2>➕ إضافة حركة جديدة</h2><div class="seg"><button class="${txType=='قبض'?'active':''}" onclick="txType='قبض';render()">⬆️ قبض</button><button class="${txType=='صرف'?'active':''}" onclick="txType='صرف';render()">⬇️ صرف</button></div>
  <label>المبلغ</label><input id="amt" type="number" placeholder="مثال : 50000"><label>العملة</label><select id="cur"><option>YER</option><option>SAR</option><option>USD</option><option>EUR</option></select>
  <label>التاريخ</label><input id="dt" type="date" value="${new Date().toISOString().slice(0,10)}"><label>الحساب</label><select id="acc">${DB.accounts.map(a=>`<option value="${a.id}">${a.name} (${a.currency})</option>`).join('')}</select>
